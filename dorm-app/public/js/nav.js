@@ -1,4 +1,5 @@
-// nav.js — สร้างแถบเมนูด้านซ้ายให้เหมือนกันทุกหน้า
+// nav.js — สร้างส่วนหัว (โลโก้/ชื่อหอพัก) และแถบเมนูด้านซ้ายให้เหมือนกันทุกหน้า
+// ปรับให้หน้าตาใกล้เคียงแอป Desktop "Dorm Pro": แถบหัวสีขาวด้านบน + sidebar สีกรมท่าด้านซ้าย
 const NAV_ITEMS = [
   { key: 'dashboard', href: 'dashboard.html', icon: '🏠', label: 'ภาพรวม' },
   { key: 'rooms', href: 'rooms.html', icon: '🚪', label: 'ห้องพัก' },
@@ -8,30 +9,42 @@ const NAV_ITEMS = [
 ];
 
 async function renderNav(activeKey) {
-  const mount = document.getElementById('sidebar-mount');
-  if (!mount) return;
+  const sidebarMount = document.getElementById('sidebar-mount');
+  const headerMount = document.getElementById('header-mount');
+  if (!sidebarMount && !headerMount) return;
 
   let dormName = 'หอพักของฉัน';
+  let dormAddress = '';
   try {
     const s = await Api.get('/settings');
     dormName = s.dormName || dormName;
+    dormAddress = s.address || '';
   } catch (e) { /* เงียบไว้ ไม่ต้องขึ้น error ตอนโหลดเมนู */ }
 
-  const links = NAV_ITEMS.map((item) => `
-    <a class="nav-link ${item.key === activeKey ? 'active' : ''}" href="${item.href}">
-      <span class="ic">${item.icon}</span><span>${item.label}</span>
-    </a>`).join('');
+  if (headerMount) {
+    headerMount.innerHTML = `
+      <header class="top-header">
+        <a href="dashboard.html" class="brand">
+          <span class="mark">🏠</span>
+          <span class="name">${dormName}<small>${dormAddress || 'ระบบจัดการหอพัก'}</small></span>
+        </a>
+        <div class="right">
+          <a href="rooms.html" class="btn btn-sm">+ เพิ่มห้อง</a>
+          <a href="tenants.html" class="btn btn-sm btn-primary">+ เพิ่มผู้เช่า</a>
+        </div>
+      </header>`;
+  }
 
-  mount.innerHTML = `
-    <aside class="sidebar">
-      <a href="index.html" class="brand">
-        <span class="mark">🏠</span>
-        <span class="name">${dormName}<small>ระบบจัดการหอพัก</small></span>
-      </a>
-      ${links}
-      <div class="sidebar-footer">
-        <button class="btn theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()"></button>
-      </div>
-    </aside>`;
-  updateToggleLabel();
+  if (sidebarMount) {
+    const links = NAV_ITEMS.map((item) => `
+      <a class="nav-link ${item.key === activeKey ? 'active' : ''}" href="${item.href}">
+        <span class="ic">${item.icon}</span><span>${item.label}</span>
+      </a>`).join('');
+
+    sidebarMount.innerHTML = `
+      <aside class="sidebar">
+        ${links}
+        <div class="sidebar-footer">Dorm Pro · จัดการหอพัก</div>
+      </aside>`;
+  }
 }
