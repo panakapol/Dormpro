@@ -6,15 +6,16 @@ async function loadDashboard() {
     document.getElementById('dorm-address').textContent = s.address;
 
     const stats = [
-      { label: 'ห้องทั้งหมด', value: s.totalRooms, hint: `${s.totalFloors} ชั้น`, cls: '' },
-      { label: 'มีผู้เช่าอยู่', value: s.occupied, hint: `อัตราเข้าพัก ${s.occupancyRate}%`, cls: 'accent' },
-      { label: 'ห้องว่าง', value: s.vacant, hint: 'พร้อมให้เช่า', cls: '' },
-      { label: 'ค้างชำระ / เกินกำหนด', value: s.overdueCount, hint: 'ต้องติดตามด่วน', cls: s.overdueCount > 0 ? 'danger' : '' },
-      { label: 'รายรับเดือนนี้ (คาดการณ์)', value: '฿' + fmtMoney(s.expectedThisMonth), hint: `เก็บแล้ว ฿${fmtMoney(s.collectedThisMonth)}`, cls: '' }
+      { icon: '🏢', label: 'ห้องทั้งหมด', value: s.totalRooms, hint: `${s.totalFloors} ชั้น`, cls: '' },
+      { icon: '🔑', label: 'มีผู้เช่าอยู่', value: s.occupied, hint: `อัตราเข้าพัก ${s.occupancyRate}%`, cls: 'accent' },
+      { icon: '🚪', label: 'ห้องว่าง', value: s.vacant, hint: 'พร้อมให้เช่า', cls: '' },
+      { icon: '⏰', label: 'ค้างชำระ / เกินกำหนด', value: s.overdueCount, hint: 'ต้องติดตามด่วน', cls: s.overdueCount > 0 ? 'danger' : '' },
+      { icon: '💰', label: 'รายรับเดือนนี้ (คาดการณ์)', value: '฿' + fmtMoney(s.expectedThisMonth), hint: `เก็บแล้ว ฿${fmtMoney(s.collectedThisMonth)}`, cls: '' }
     ];
 
     document.getElementById('stat-grid').innerHTML = stats.map((st) => `
       <div class="card stat-card ${st.cls}">
+        <div class="stat-ic">${st.icon}</div>
         <div class="label">${st.label}</div>
         <div class="value">${st.value}</div>
         <div class="hint">${st.hint}</div>

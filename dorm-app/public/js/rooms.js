@@ -41,12 +41,15 @@ async function loadRooms() {
     const floor = floorsCache.find((f) => f.id === floorId);
     const tiles = grouped[floorId].map((r) => `
       <div class="room-tile ${r.status}" onclick="openRoomModal('${r.id}')">
-        <div class="num">${r.roomNumber}</div>
-        <div class="st">${r.status === 'occupied' ? '🟢 มีผู้เช่า' : '⚪ ว่าง'}</div>
-        <div class="hint text-muted" style="font-size:11px; margin-top:2px;">฿${fmtMoney(r.rent)}/ด.</div>
+        <div class="room-tile-top">
+          <span class="room-ic">🚪</span>
+          <span class="pill">${r.status === 'occupied' ? 'มีผู้เช่า' : 'ว่าง'}</span>
+        </div>
+        <div class="num">ห้อง ${r.roomNumber}</div>
+        <div class="rent">฿${fmtMoney(r.rent)} <span class="text-muted">/เดือน</span></div>
       </div>
     `).join('');
-    return `<div class="floor-block"><h3>${floor ? floor.name : 'ไม่ทราบชั้น'}</h3><div class="room-grid">${tiles}</div></div>`;
+    return `<div class="floor-block"><h3><span class="floor-dot"></span>${floor ? floor.name : 'ไม่ทราบชั้น'}<span class="floor-count">${grouped[floorId].length} ห้อง</span></h3><div class="room-grid">${tiles}</div></div>`;
   }).join('');
 }
 

@@ -1,9 +1,8 @@
 // nav.js — สร้างส่วนหัว (โลโก้/ชื่อหอพัก) และแถบเมนูด้านซ้ายให้เหมือนกันทุกหน้า
-// ปรับให้หน้าตาใกล้เคียงแอป Desktop "Dorm Pro": แถบหัวสีขาวด้านบน + sidebar สีกรมท่าด้านซ้าย
 const NAV_ITEMS = [
   { key: 'dashboard', href: 'dashboard.html', icon: '🏠', label: 'ภาพรวม' },
   { key: 'rooms', href: 'rooms.html', icon: '🚪', label: 'ห้องพัก' },
-  { key: 'tenants', href: 'tenants.html', icon: '🧑‍🤝‍🧑', label: 'ผู้เช่า' },
+  { key: 'tenants', href: 'tenants.html', icon: '👥', label: 'ผู้เช่า' },
   { key: 'payments', href: 'payments.html', icon: '🧾', label: 'บิล / ชำระเงิน' },
   { key: 'settings', href: 'settings.html', icon: '⚙️', label: 'ตั้งค่า' }
 ];
@@ -22,6 +21,7 @@ async function renderNav(activeKey) {
   } catch (e) { /* เงียบไว้ ไม่ต้องขึ้น error ตอนโหลดเมนู */ }
 
   if (headerMount) {
+    const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     headerMount.innerHTML = `
       <header class="top-header">
         <a href="dashboard.html" class="brand">
@@ -29,8 +29,7 @@ async function renderNav(activeKey) {
           <span class="name">${dormName}<small>${dormAddress || 'ระบบจัดการหอพัก'}</small></span>
         </a>
         <div class="right">
-          <a href="rooms.html" class="btn btn-sm">+ เพิ่มห้อง</a>
-          <a href="tenants.html" class="btn btn-sm btn-primary">+ เพิ่มผู้เช่า</a>
+          <span class="today-pill">${today}</span>
         </div>
       </header>`;
   }
@@ -43,8 +42,11 @@ async function renderNav(activeKey) {
 
     sidebarMount.innerHTML = `
       <aside class="sidebar">
-        ${links}
-        <div class="sidebar-footer">Dorm Pro · จัดการหอพัก</div>
+        <nav class="nav-group">${links}</nav>
+        <div class="sidebar-footer">
+          <span class="dot"></span> เชื่อมต่อฐานข้อมูลอยู่
+          <div class="v">Dorm Pro · ระบบจัดการหอพัก</div>
+        </div>
       </aside>`;
   }
 }
