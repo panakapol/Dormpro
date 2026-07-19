@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บิล / ชำระเงิน — ระบบจัดการหอพัก</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>บิล / ชำระเงิน</h1>
+        <div class="sub">ออกบิลรายเดือน ติดตามค้างชำระ และพิมพ์ใบเสร็จ (จ่ายช้าได้ไม่เกิน <span id="grace-days">7</span> วัน มิฉะนั้นปรับวันละ <span id="late-fee">100</span> บาท)</div>
+      </div>
+      <button class="btn btn-primary" onclick="openPaymentModal()">+ ออกบิลใหม่</button>
+    </div>
+
+    <div class="toolbar">
+      <select id="filter-status" onchange="loadPayments()">
+        <option value="">ทุกสถานะ</option>
+        <option value="unpaid">รอชำระ</option>
+        <option value="overdue">เกินกำหนด</option>
+        <option value="paid">จ่ายแล้ว</option>
+      </select>
+      <select id="filter-tenant" onchange="loadPayments()"><option value="">ผู้เช่าทั้งหมด</option></select>
+      <input class="search" id="filter-month" type="month" onchange="loadPayments()">
+      <button class="btn btn-sm" onclick="clearMonthFilter()">ล้างตัวกรองเดือน</button>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ผู้เช่า / ห้อง</th><th>งวดเดือน</th><th>ยอดรวม</th><th>กำหนดชำระ</th><th>สถานะ</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="payment-rows"></tbody>
+      </table>
+      <div id="payment-empty"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: ออกบิลใหม่ -->
+<div class="modal-backdrop" id="payment-modal">
+  <div class="modal">
+    <div class="modal-head"><h3>ออกบิลใหม่</h3><button class="btn btn-icon" onclick="closeModal('payment-modal')">✕</button></div>
+    <div class="field">
+      <label>ผู้เช่า</label>
+      <select id="pay-tenant" onchange="onTenantChange()"></select>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>งวดเดือน</label>
+        <input id="pay-month" type="month">
+      </div>
+      <div class="field">
+        <label>วันครบกำหนดชำระ</label>
+        <input id="pay-due" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label>ค่าเช่าห้อง</label>
+      <input id="pay-rent" type="number" disabled>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>หน่วยน้ำที่ใช้</label>
+        <input id="pay-water-units" type="number" min="0" value="0" oninput="recalcPreview()">
+      </div>
+      <div class="field">
+        <label>หน่วยไฟที่ใช้</label>
+        <input id="pay-electric-units" type="number" min="0" value="0" oninput="recalcPreview()">
+      </div>
+    </div>
+    <div class="field">
+      <label>ค่าใช้จ่ายอื่น ๆ (ถ้ามี)</label>
+      <input id="pay-other" type="number" min="0" value="0" oninput="recalcPreview()">
+    </div>
+    <div class="card" style="background:var(--bg-sunken); box-shadow:none;">
+      <div class="flex" style="justify-content:space-between;"><span>รวมทั้งหมด (ยังไม่รวมค่าปรับ)</span><b id="pay-preview-total">฿0</b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('payment-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitPayment()">สร้างบิล</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/payments.js"></script>
+</body>
+</html>

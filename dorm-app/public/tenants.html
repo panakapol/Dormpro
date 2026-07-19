@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ผู้เช่า — ระบบจัดการหอพัก</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>ผู้เช่า</h1>
+        <div class="sub">รายชื่อผู้เช่าและสัญญาเช่า (รายเดือน 6 หรือ 12 เดือน)</div>
+      </div>
+      <button class="btn btn-primary" onclick="openTenantModal()">+ เพิ่มผู้เช่า</button>
+    </div>
+
+    <div class="toolbar">
+      <select id="filter-status" onchange="loadTenants()">
+        <option value="active">กำลังเช่าอยู่</option>
+        <option value="moved_out">ย้ายออกแล้ว</option>
+        <option value="">ทั้งหมด</option>
+      </select>
+      <input class="search" id="filter-q" placeholder="ค้นหาชื่อ/เบอร์โทร..." oninput="loadTenants()">
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ชื่อผู้เช่า</th><th>ห้อง</th><th>สัญญา</th><th>วันครบสัญญา</th><th>สถานะ</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tenant-rows"></tbody>
+      </table>
+      <div id="tenant-empty"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: เพิ่ม/แก้ไขผู้เช่า -->
+<div class="modal-backdrop" id="tenant-modal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="tenant-modal-title">เพิ่มผู้เช่าใหม่</h3><button class="btn btn-icon" onclick="closeModal('tenant-modal')">✕</button></div>
+    <input type="hidden" id="tenant-id">
+    <div class="field">
+      <label>ห้องพัก</label>
+      <select id="tenant-room"></select>
+      <div class="help">แสดงเฉพาะห้องว่าง (ตอนแก้ไขจะไม่เปลี่ยนห้อง)</div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>ชื่อ-นามสกุล</label>
+        <input id="tenant-name" placeholder="ชื่อผู้เช่า">
+      </div>
+      <div class="field">
+        <label>เบอร์โทร</label>
+        <input id="tenant-phone" placeholder="08x-xxx-xxxx">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>ระยะสัญญาเช่า</label>
+        <select id="tenant-contract">
+          <option value="6">6 เดือน</option>
+          <option value="12">12 เดือน</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>วันที่เริ่มสัญญา</label>
+        <input id="tenant-start" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label>หมายเหตุ (ถ้ามี)</label>
+      <textarea id="tenant-note" rows="2" placeholder="เช่น เลี้ยงสัตว์, มีรถยนต์..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="tenant-moveout-btn" style="display:none; margin-right:auto;" onclick="moveOutTenant()">ย้ายออก</button>
+      <button class="btn" onclick="closeModal('tenant-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitTenant()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/tenants.js"></script>
+</body>
+</html>

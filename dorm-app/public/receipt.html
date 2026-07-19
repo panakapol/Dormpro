@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ใบเสร็จรับเงิน</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="no-print" style="max-width:480px; margin:16px auto 0; display:flex; justify-content:space-between;">
+  <a href="payments.html" class="btn">← กลับ</a>
+  <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+</div>
+
+<div class="receipt-page" id="receipt-body">
+  <div class="empty">กำลังโหลดข้อมูลใบเสร็จ...</div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/receipt.js"></script>
+</body>
+</html>

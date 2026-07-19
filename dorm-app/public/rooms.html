@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ห้องพัก — ระบบจัดการหอพัก</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>ห้องพัก</h1>
+        <div class="sub">จัดการชั้นและห้องพักทั้งหมด</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn" onclick="openFloorModal()">+ เพิ่มชั้น</button>
+        <button class="btn btn-primary" onclick="openRoomModal()">+ เพิ่มห้อง</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <select id="filter-floor" onchange="loadRooms()"><option value="">ทุกชั้น</option></select>
+      <select id="filter-status" onchange="loadRooms()">
+        <option value="">ทุกสถานะ</option>
+        <option value="vacant">ห้องว่าง</option>
+        <option value="occupied">มีผู้เช่า</option>
+      </select>
+      <input class="search" id="filter-q" placeholder="ค้นหาเลขห้อง..." oninput="loadRooms()">
+    </div>
+
+    <div id="room-list"></div>
+  </main>
+</div>
+
+<!-- Modal: เพิ่มชั้น -->
+<div class="modal-backdrop" id="floor-modal">
+  <div class="modal">
+    <div class="modal-head"><h3>เพิ่มชั้นใหม่</h3><button class="btn btn-icon" onclick="closeModal('floor-modal')">✕</button></div>
+    <div class="field">
+      <label>ชื่อชั้น</label>
+      <input id="floor-name" placeholder="เช่น ชั้น 1">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('floor-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitFloor()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: เพิ่ม/แก้ไขห้อง -->
+<div class="modal-backdrop" id="room-modal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="room-modal-title">เพิ่มห้องใหม่</h3><button class="btn btn-icon" onclick="closeModal('room-modal')">✕</button></div>
+    <input type="hidden" id="room-id">
+    <div class="field">
+      <label>ชั้น</label>
+      <select id="room-floor"></select>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>เลขห้อง</label>
+        <input id="room-number" placeholder="เช่น 101">
+      </div>
+      <div class="field">
+        <label>ค่าเช่า (บาท/เดือน)</label>
+        <input id="room-rent" type="number" min="0" placeholder="3500">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger no-print" id="room-delete-btn" style="display:none; margin-right:auto;" onclick="deleteRoom()">ลบห้อง</button>
+      <button class="btn" onclick="closeModal('room-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitRoom()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/rooms.js"></script>
+</body>
+</html>

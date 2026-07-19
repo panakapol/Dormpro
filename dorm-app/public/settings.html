@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตั้งค่า — ระบบจัดการหอพัก</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main" style="max-width:620px;">
+    <div class="topbar">
+      <div>
+        <h1>ตั้งค่าหอพัก</h1>
+        <div class="sub">ข้อมูลนี้จะถูกใช้คำนวณบิลและแสดงในใบเสร็จ</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">ข้อมูลหอพัก</h3>
+      <div class="field">
+        <label>ชื่อหอพัก</label>
+        <input id="s-dormName" placeholder="เช่น บ้านสุขใจ อพาร์ตเมนต์">
+      </div>
+      <div class="field">
+        <label>ที่อยู่</label>
+        <input id="s-address" placeholder="เช่น ลาดพร้าว กรุงเทพฯ">
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <h3 style="margin-bottom:14px;">อัตราค่าน้ำ / ค่าไฟ</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>ค่าน้ำ (บาท/หน่วย)</label>
+          <input id="s-waterRate" type="number" min="0">
+        </div>
+        <div class="field">
+          <label>ค่าไฟ (บาท/หน่วย)</label>
+          <input id="s-electricRate" type="number" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <h3 style="margin-bottom:14px;">เงื่อนไขจ่ายช้า</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>จ่ายช้าได้ไม่เกิน (วัน)</label>
+          <input id="s-graceDays" type="number" min="0">
+          <div class="help">นับจากวันครบกำหนดชำระ</div>
+        </div>
+        <div class="field">
+          <label>ค่าปรับ (บาท/วัน)</label>
+          <input id="s-lateFeePerDay" type="number" min="0">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary mt-16" style="width:100%; justify-content:center; padding:12px;" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+
+    <div class="card mt-16">
+      <h3 style="margin-bottom:4px;">🗑️ ถังขยะ</h3>
+      <p style="margin-bottom:14px;">รายการที่ลบไปจะเก็บไว้ที่นี่ 7 วัน กู้คืนได้ก่อนหมดเวลา</p>
+      <div id="trash-list"></div>
+    </div>
+
+    <div class="card mt-16" style="border-color:var(--danger);">
+      <h3 style="margin-bottom:4px; color:var(--danger);">⚠️ เขตอันตราย</h3>
+      <p style="margin-bottom:14px;">ล้างข้อมูลทั้งหมด (ชั้น ห้อง ผู้เช่า บิล และถังขยะ) แล้วเริ่มตั้งค่าใหม่ตั้งแต่ต้น การกระทำนี้ย้อนกลับไม่ได้</p>
+      <button class="btn btn-danger" onclick="resetSystem()">รีเซ็ตระบบทั้งหมด</button>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

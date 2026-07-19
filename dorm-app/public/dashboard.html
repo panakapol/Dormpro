@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ภาพรวม — ระบบจัดการหอพัก</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<script src="js/theme.js"></script>
+
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="dorm-title">ภาพรวมหอพัก</h1>
+        <div class="sub" id="dorm-address">—</div>
+      </div>
+      <div class="flex gap-8">
+        <a href="rooms.html" class="btn">+ เพิ่มห้อง</a>
+        <a href="tenants.html" class="btn btn-primary">+ เพิ่มผู้เช่า</a>
+      </div>
+    </div>
+
+    <div class="stat-grid" id="stat-grid">
+      <!-- stat cards injected -->
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">สรุปตามชั้น</h3>
+      <div id="floor-summary"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
