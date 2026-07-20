@@ -61,7 +61,16 @@
       </div>
     </div>
 
-    <button class="btn btn-primary mt-16" style="width:100%; justify-content:center; padding:12px;" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+    <div class="card mt-16">
+      <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin-bottom:0;">🏢 ชั้นและห้องพัก</h3>
+        <button class="btn btn-primary btn-sm" onclick="addFloorInline()">+ เพิ่มชั้น</button>
+      </div>
+      <p style="margin-bottom:14px;">แก้ไขแล้วบันทึกทันทีต่อรายการ — ชื่อห้อง | ประเภท | เตียง | ราคา/เดือน</p>
+      <div id="floor-editor-list"></div>
+    </div>
+
+    <button class="btn btn-primary mt-16 btn-block" onclick="saveAllSettings()">💾 บันทึกและเริ่มใช้งาน</button>
 
     <div class="card mt-16">
       <h3 style="margin-bottom:4px;">🗑️ ถังขยะ</h3>
@@ -72,7 +81,11 @@
     <div class="card mt-16" style="border-color:var(--danger);">
       <h3 style="margin-bottom:4px; color:var(--danger);">⚠️ เขตอันตราย</h3>
       <p style="margin-bottom:14px;">ล้างข้อมูลทั้งหมด (ชั้น ห้อง ผู้เช่า บิล และถังขยะ) แล้วเริ่มตั้งค่าใหม่ตั้งแต่ต้น การกระทำนี้ย้อนกลับไม่ได้</p>
-      <button class="btn btn-danger" onclick="resetSystem()">รีเซ็ตระบบทั้งหมด</button>
+      <div class="flex gap-8">
+        <button class="btn" style="border-color:var(--blue); color:var(--blue);" onclick="exportBackup()">🗄️ ข้อมูลสำรอง</button>
+        <button class="btn btn-danger" onclick="resetSystem()">รีเซ็ตข้อมูลทั้งหมด</button>
+        <a href="dashboard.html" class="btn" style="margin-left:auto;">← กลับหน้าหลัก</a>
+      </div>
     </div>
   </main>
 </div>

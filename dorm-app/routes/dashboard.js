@@ -12,7 +12,8 @@ router.get('/summary', async (req, res) => {
 
   const totalRooms = rooms.length;
   const occupied = rooms.filter((r) => r.status === 'occupied').length;
-  const vacant = totalRooms - occupied;
+  const damaged = rooms.filter((r) => r.status === 'damaged').length;
+  const vacant = totalRooms - occupied - damaged;
   const occupancyRate = totalRooms ? Math.round((occupied / totalRooms) * 1000) / 10 : 0;
 
   const today = new Date().toISOString().slice(0, 10);
@@ -37,13 +38,14 @@ router.get('/summary', async (req, res) => {
       id: f.id, name: f.name,
       totalRooms: floorRooms.length,
       occupied: floorRooms.filter((r) => r.status === 'occupied').length,
-      vacant: floorRooms.filter((r) => r.status === 'vacant').length
+      vacant: floorRooms.filter((r) => r.status === 'vacant').length,
+      damaged: floorRooms.filter((r) => r.status === 'damaged').length
     };
   });
 
   res.json({
     dormName: settings.dormName, address: settings.address,
-    totalFloors: floors.length, totalRooms, occupied, vacant, occupancyRate,
+    totalFloors: floors.length, totalRooms, occupied, vacant, damaged, occupancyRate,
     activeTenants: tenants.filter((t) => t.status === 'active').length,
     overdueCount, expectedThisMonth, collectedThisMonth, floorBreakdown
   });

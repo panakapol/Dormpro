@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปยอดรายเดือน — DormPro</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="header-mount"></div>
+<div class="app-shell">
+  <div id="sidebar-mount"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>สรุปยอดรายเดือน</h1>
+        <div class="sub">สรุปยอดบิลทั้งหมดของแต่ละเดือน แยกตามสถานะการชำระ</div>
+      </div>
+      <div class="flex gap-8">
+        <select id="report-month"></select>
+        <button class="btn btn-primary" onclick="loadReport()">🔄 รีเฟรช</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card ok">
+        <div class="stat-ic">✅</div>
+        <div class="label">จ่ายแล้ว</div>
+        <div class="value" id="r-paid">฿0.00</div>
+      </div>
+      <div class="card stat-card warn">
+        <div class="stat-ic">⏳</div>
+        <div class="label">รอชำระ</div>
+        <div class="value" id="r-pending">฿0.00</div>
+      </div>
+      <div class="card stat-card danger">
+        <div class="stat-ic">⚠️</div>
+        <div class="label">ค้างชำระ (+ ค่าปรับ)</div>
+        <div class="value" id="r-overdue">฿0.00</div>
+      </div>
+      <div class="card stat-card accent">
+        <div class="stat-ic">Σ</div>
+        <div class="label">รวมทั้งหมด</div>
+        <div class="value" id="r-total">฿0.00</div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ห้อง</th><th>ผู้เช่า</th><th>สัญญา</th><th>ค่าเช่า</th><th>ค่าไฟ</th><th>ค่าน้ำ</th><th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody id="report-rows"></tbody>
+      </table>
+      <div id="report-empty"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

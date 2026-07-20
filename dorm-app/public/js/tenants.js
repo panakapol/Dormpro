@@ -33,7 +33,11 @@ async function loadTenants() {
   }).join('');
 }
 
-async function loadVacantRoomOptions(currentRoomId) {
+function getQueryParam(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+async function loadVacantRoomOptions(currentRoomId, preselectRoomId) {
   const rooms = await Api.get('/rooms?status=vacant');
   const floors = await Api.get('/floors');
   const sel = document.getElementById('tenant-room');
@@ -51,11 +55,12 @@ async function loadVacantRoomOptions(currentRoomId) {
   sel.innerHTML = options.join('') || `<option value="">— ไม่มีห้องว่าง —</option>`;
   sel.disabled = !!currentRoomId; // แก้ไขผู้เช่าเดิม ไม่ให้ย้ายห้องจากตรงนี้ (ให้ย้ายออกแล้วเพิ่มใหม่แทน)
   if (currentRoomId) sel.value = currentRoomId;
+  else if (preselectRoomId) sel.value = preselectRoomId;
 }
 
-async function openTenantModal(tenantId) {
+async function openTenantModal(tenantId, preselectRoomId) {
   document.getElementById('tenant-id').value = tenantId || '';
-  document.getElementById('tenant-modal-title').textContent = tenantId ? 'แก้ไขข้อมูลผู้เช่า' : 'เพิ่มผู้เช่าใหม่';
+  document.getElementById('tenant-modal-title').textContent = tenantId ? 'แก้ไขข้อมูลผู้เช่า' : 'เพิ่มผู้เช่าใหม่ (Check-in)';
   document.getElementById('tenant-moveout-btn').style.display = 'none';
 
   if (tenantId) {
@@ -68,7 +73,7 @@ async function openTenantModal(tenantId) {
     document.getElementById('tenant-note').value = t.note || '';
     if (t.status === 'active') document.getElementById('tenant-moveout-btn').style.display = 'inline-flex';
   } else {
-    await loadVacantRoomOptions();
+    await loadVacantRoomOptions(null, preselectRoomId);
     document.getElementById('tenant-name').value = '';
     document.getElementById('tenant-phone').value = '';
     document.getElementById('tenant-contract').value = '6';
@@ -95,9 +100,14 @@ async function submitTenant() {
       toast('บันทึกการแก้ไขเรียบร้อย');
     } else {
       await Api.post('/tenants', { roomId, name, phone, contractMonths, startDate, note });
-      toast('เพิ่มผู้เช่าเรียบร้อย');
+      toast('รับผู้เช่าเข้าอยู่เรียบร้อย');
     }
     closeModal('tenant-modal');
+    // ถ้ามาจากการ Check-in/แก้ไขจากหน้าห้อง ให้กลับไปหน้าห้องทั้งหมดต่อเลย
+    if (getQueryParam('roomId') || getQueryParam('edit')) {
+      window.location = 'dashboard.html';
+      return;
+    }
     await loadTenants();
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -109,15 +119,28 @@ async function moveOutTenant() {
     await Api.post(`/tenants/${id}/move-out`, {});
     toast('บันทึกการย้ายออกเรียบร้อย');
     closeModal('tenant-modal');
+    if (getQueryParam('edit')) {
+      window.location = 'dashboard.html';
+      return;
+    }
     await loadTenants();
   } catch (e) { toast(e.message, 'error'); }
 }
 
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
+  if (getQueryParam('roomId') || getQueryParam('edit')) window.location = 'dashboard.html';
 }
 
 (async function init() {
   renderNav('tenants');
   await loadTenants();
+
+  const editId = getQueryParam('edit');
+  const roomId = getQueryParam('roomId');
+  if (editId) {
+    openTenantModal(editId);
+  } else if (roomId) {
+    openTenantModal(null, roomId);
+  }
 })();

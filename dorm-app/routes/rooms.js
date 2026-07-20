@@ -20,6 +20,17 @@ router.post('/floors', async (req, res) => {
   res.status(201).json(clean);
 });
 
+router.put('/floors/:id', async (req, res) => {
+  const db = getDB();
+  const floor = await db.collection('floors').findOne({ id: req.params.id });
+  if (!floor) return res.status(404).json({ error: 'ไม่พบชั้นนี้' });
+  const { name } = req.body;
+  if (!name) return res.status(400).json({ error: 'กรุณาระบุชื่อชั้น' });
+  await db.collection('floors').updateOne({ id: req.params.id }, { $set: { name } });
+  const updated = await db.collection('floors').findOne({ id: req.params.id }, noId);
+  res.json(updated);
+});
+
 router.delete('/floors/:id', async (req, res) => {
   const db = getDB();
   const floor = await db.collection('floors').findOne({ id: req.params.id }, noId);
@@ -51,11 +62,15 @@ router.get('/rooms/:id', async (req, res) => {
 });
 
 router.post('/rooms', async (req, res) => {
-  const { floorId, roomNumber, rent } = req.body;
+  const { floorId, roomNumber, rent, roomType, bedType } = req.body;
   if (!floorId || !roomNumber || rent === undefined) {
     return res.status(400).json({ error: 'กรุณาระบุ floorId, roomNumber และ rent' });
   }
-  const room = { id: genId(), floorId, roomNumber, rent: Number(rent), status: 'vacant' };
+  const room = {
+    id: genId(), floorId, roomNumber, rent: Number(rent), status: 'vacant',
+    roomType: roomType === 'fan' ? 'fan' : 'air',
+    bedType: bedType === 'double' ? 'double' : 'single'
+  };
   await getDB().collection('rooms').insertOne(room);
   const { _id, ...clean } = room;
   res.status(201).json(clean);
@@ -65,14 +80,34 @@ router.put('/rooms/:id', async (req, res) => {
   const db = getDB();
   const existing = await db.collection('rooms').findOne({ id: req.params.id });
   if (!existing) return res.status(404).json({ error: 'ไม่พบห้องนี้' });
-  const { roomNumber, rent, floorId } = req.body;
+  const { roomNumber, rent, floorId, roomType, bedType } = req.body;
   const updates = {};
   if (roomNumber !== undefined) updates.roomNumber = roomNumber;
   if (rent !== undefined) updates.rent = Number(rent);
   if (floorId !== undefined) updates.floorId = floorId;
+  if (roomType !== undefined) updates.roomType = roomType === 'fan' ? 'fan' : 'air';
+  if (bedType !== undefined) updates.bedType = bedType === 'double' ? 'double' : 'single';
   await db.collection('rooms').updateOne({ id: req.params.id }, { $set: updates });
   const room = await db.collection('rooms').findOne({ id: req.params.id }, noId);
   res.json(room);
+});
+
+// PUT /api/rooms/:id/status - ใช้สำหรับ "แจ้งซ่อม" (ว่าง -> ชำรุด) และ "ซ่อมเสร็จแล้ว" (ชำรุด -> ว่าง)
+// (การเปลี่ยนเป็น "occupied" ทำผ่านการรับผู้เช่าเข้าอยู่เท่านั้น ไม่ใช้ endpoint นี้)
+router.put('/rooms/:id/status', async (req, res) => {
+  const db = getDB();
+  const room = await db.collection('rooms').findOne({ id: req.params.id });
+  if (!room) return res.status(404).json({ error: 'ไม่พบห้องนี้' });
+  const { status } = req.body;
+  if (!['vacant', 'damaged'].includes(status)) {
+    return res.status(400).json({ error: 'สถานะไม่ถูกต้อง' });
+  }
+  if (room.status === 'occupied') {
+    return res.status(400).json({ error: 'ห้องนี้มีผู้เช่าอยู่ ต้องให้ผู้เช่าย้ายออกก่อน' });
+  }
+  await db.collection('rooms').updateOne({ id: req.params.id }, { $set: { status } });
+  const updated = await db.collection('rooms').findOne({ id: req.params.id }, noId);
+  res.json(updated);
 });
 
 router.delete('/rooms/:id', async (req, res) => {

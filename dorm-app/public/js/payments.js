@@ -49,7 +49,11 @@ async function loadPayments() {
 
   if (!payments.length) {
     rowsEl.innerHTML = '';
-    emptyEl.innerHTML = `<div class="empty"><div class="ic">🧾</div>ยังไม่มีบิลในรายการนี้</div>`;
+    if (status === 'overdue' || status === 'unpaid') {
+      emptyEl.innerHTML = `<div class="empty-ok">✅ ไม่มียอดค้างชำระ</div>`;
+    } else {
+      emptyEl.innerHTML = `<div class="empty"><div class="ic">🧾</div>ยังไม่มีบิลในรายการนี้</div>`;
+    }
     return;
   }
   emptyEl.innerHTML = '';
@@ -157,8 +161,16 @@ function closeModal(id) {
 }
 
 (async function init() {
-  renderNav('payments');
+  renderNav('overdue');
+  const presetStatus = getQueryParam('status');
+  if (presetStatus) document.getElementById('filter-status').value = presetStatus;
   await loadSettings();
   await loadTenantFilterOptions();
   await loadPayments();
+
+  const tenantId = getQueryParam('tenantId');
+  if (tenantId && getQueryParam('openBill')) {
+    document.getElementById('pay-tenant').value = tenantId;
+    openPaymentModal();
+  }
 })();

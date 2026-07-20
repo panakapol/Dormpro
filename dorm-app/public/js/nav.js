@@ -1,10 +1,37 @@
-// nav.js — สร้างส่วนหัว (โลโก้/ชื่อหอพัก) และแถบเมนูด้านซ้ายให้เหมือนกันทุกหน้า
-const NAV_ITEMS = [
-  { key: 'dashboard', href: 'dashboard.html', icon: '🏠', label: 'ภาพรวม' },
-  { key: 'rooms', href: 'rooms.html', icon: '🚪', label: 'ห้องพัก' },
-  { key: 'tenants', href: 'tenants.html', icon: '👥', label: 'ผู้เช่า' },
-  { key: 'payments', href: 'payments.html', icon: '🧾', label: 'บิล / ชำระเงิน' },
-  { key: 'settings', href: 'settings.html', icon: '⚙️', label: 'ตั้งค่า' }
+// nav.js — สร้างส่วนหัว (ชื่อหอพัก) และแถบเมนูด้านซ้ายให้เหมือนกันทุกหน้า
+const NAV_GROUPS = [
+  {
+    heading: 'เมนูหลัก',
+    items: [
+      { key: 'all', href: 'dashboard.html', icon: '🏠', label: 'ห้องทั้งหมด' }
+    ]
+  },
+  {
+    heading: 'กรองตามสถานะ',
+    items: [
+      { key: 'vacant', href: 'dashboard.html?status=vacant', icon: '⬤', label: 'ห้องว่าง' },
+      { key: 'occupied', href: 'dashboard.html?status=occupied', icon: '⬤', label: 'ห้องเต็ม' },
+      { key: 'damaged', href: 'dashboard.html?status=damaged', icon: '⬤', label: 'ห้องชำรุด' }
+    ]
+  },
+  {
+    heading: 'การเงิน',
+    items: [
+      { key: 'overdue', href: 'payments.html?status=overdue', icon: '⚠️', label: 'ค้างชำระ' }
+    ]
+  },
+  {
+    heading: 'รายงาน',
+    items: [
+      { key: 'reports', href: 'reports.html', icon: '📈', label: 'สรุปยอดรายเดือน' }
+    ]
+  },
+  {
+    heading: 'ระบบ',
+    items: [
+      { key: 'settings', href: 'settings.html', icon: '🛠️', label: 'ตั้งค่าหอพัก' }
+    ]
+  }
 ];
 
 async function renderNav(activeKey) {
@@ -14,39 +41,61 @@ async function renderNav(activeKey) {
 
   let dormName = 'หอพักของฉัน';
   let dormAddress = '';
+  let dormPhone = '';
   try {
     const s = await Api.get('/settings');
     dormName = s.dormName || dormName;
     dormAddress = s.address || '';
+    dormPhone = s.phone || '';
   } catch (e) { /* เงียบไว้ ไม่ต้องขึ้น error ตอนโหลดเมนู */ }
 
   if (headerMount) {
-    const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     headerMount.innerHTML = `
       <header class="top-header">
         <a href="dashboard.html" class="brand">
-          <span class="mark">🏠</span>
-          <span class="name">${dormName}<small>${dormAddress || 'ระบบจัดการหอพัก'}</small></span>
+          <span class="name">${dormName}<small>📍 ${dormAddress || 'ระบบจัดการหอพัก'}${dormPhone ? '&nbsp;&nbsp;📞 ' + dormPhone : ''}</small></span>
         </a>
-        <div class="right">
-          <span class="today-pill">${today}</span>
-        </div>
+        <div class="right"></div>
       </header>`;
   }
 
   if (sidebarMount) {
-    const links = NAV_ITEMS.map((item) => `
-      <a class="nav-link ${item.key === activeKey ? 'active' : ''}" href="${item.href}">
-        <span class="ic">${item.icon}</span><span>${item.label}</span>
-      </a>`).join('');
+    const groupsHtml = NAV_GROUPS.map((group) => {
+      const links = group.items.map((item) => `
+        <a class="nav-link ${item.key === activeKey ? 'active' : ''}" href="${item.href}">
+          <span class="ic">${item.icon}</span><span>${item.label}</span>
+        </a>`).join('');
+      return `<div class="nav-heading">${group.heading}</div><div class="nav-group">${links}</div>`;
+    }).join('');
 
     sidebarMount.innerHTML = `
       <aside class="sidebar">
-        <nav class="nav-group">${links}</nav>
+        <div class="sidebar-brand">DormPro</div>
+        ${groupsHtml}
         <div class="sidebar-footer">
-          <span class="dot"></span> เชื่อมต่อฐานข้อมูลอยู่
-          <div class="v">Dorm Pro · ระบบจัดการหอพัก</div>
+          <div class="sidebar-stats" id="sidebar-stats">
+            <div class="row"><span>ห้องว่าง</span><b class="ok">—</b></div>
+            <div class="row"><span>ห้องเต็ม</span><b class="danger">—</b></div>
+            <div class="row"><span>ชำรุด</span><b class="warn">—</b></div>
+            <div class="row total"><span>ทั้งหมด</span><b>—</b></div>
+          </div>
         </div>
       </aside>`;
+
+    loadSidebarStats();
   }
+}
+
+async function loadSidebarStats() {
+  try {
+    const s = await Api.get('/dashboard/summary');
+    const box = document.getElementById('sidebar-stats');
+    if (!box) return;
+    box.innerHTML = `
+      <div class="row"><span>ห้องว่าง</span><b class="ok">${s.vacant} ห้อง</b></div>
+      <div class="row"><span>ห้องเต็ม</span><b class="danger">${s.occupied} ห้อง</b></div>
+      <div class="row"><span>ชำรุด</span><b class="warn">${s.damaged} ห้อง</b></div>
+      <div class="row total"><span>ทั้งหมด</span><b>${s.totalRooms} ห้อง</b></div>
+    `;
+  } catch (e) { /* เงียบไว้ */ }
 }
