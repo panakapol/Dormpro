@@ -78,6 +78,20 @@
       <div id="trash-list"></div>
     </div>
 
+    <div class="card mt-16">
+      <h3 style="margin-bottom:4px;">💬 ส่งฟีดแบ็คถึงผู้พัฒนา</h3>
+      <p style="margin-bottom:14px;">พบปัญหาหรืออยากแนะนำอะไร ส่งเข้า Discord ผู้พัฒนาได้ทันที (จะระบุชื่อหรือไม่ก็ได้)</p>
+      <div class="field">
+        <label>ชื่อของคุณ (ไม่บังคับ)</label>
+        <input id="fb-name" placeholder="เช่น พี่เจ้าของหอ">
+      </div>
+      <div class="field">
+        <label>ปัญหาที่พบ</label>
+        <textarea id="fb-message" rows="4" placeholder="อธิบายปัญหาหรือสิ่งที่อยากให้ปรับปรุง..." style="width:100%; resize:vertical;"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="sendFeedback()">📨 ส่งฟีดแบ็ค</button>
+    </div>
+
     <div class="card mt-16" style="border-color:var(--danger);">
       <h3 style="margin-bottom:4px; color:var(--danger);">⚠️ เขตอันตราย</h3>
       <p style="margin-bottom:14px;">ล้างข้อมูลทั้งหมด (ชั้น ห้อง ผู้เช่า บิล และถังขยะ) แล้วเริ่มตั้งค่าใหม่ตั้งแต่ต้น การกระทำนี้ย้อนกลับไม่ได้</p>

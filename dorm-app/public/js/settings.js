@@ -120,6 +120,24 @@ async function removeRoomInline(id) {
   } catch (e) { toast(e.message, 'error'); }
 }
 
+// ---------- ฟีดแบ็คถึงผู้พัฒนา (ส่งเข้า Discord ผ่าน backend) ----------
+
+async function sendFeedback() {
+  const nameEl = document.getElementById('fb-name');
+  const msgEl = document.getElementById('fb-message');
+  const name = nameEl.value.trim();
+  const message = msgEl.value.trim();
+
+  if (!message) return toast('กรุณาระบุปัญหาที่พบ', 'error');
+
+  try {
+    await Api.post('/feedback', { name, message });
+    toast('ส่งฟีดแบ็คเรียบร้อย ขอบคุณครับ 🙏');
+    nameEl.value = '';
+    msgEl.value = '';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
 async function saveAllSettings() {
   await saveSettings();
   toast('บันทึกและเริ่มใช้งานเรียบร้อย');

@@ -19,6 +19,7 @@ app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/receipt', require('./routes/receipt'));
 app.use('/api/trash', require('./routes/trash'));
 app.use('/api/system', require('./routes/system'));
+app.use('/api/feedback', require('./routes/feedback'));
 
 // เผื่อเรียกหน้าที่ไม่มีจริง ให้กลับไปหน้าแรกแทน 404 ว่างเปล่า (ยกเว้น /api/*)
 app.use((req, res, next) => {
