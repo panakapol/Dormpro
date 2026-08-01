@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ห้องทั้งหมด — DormPro</title>
+<script>
+  // ป้องกันจอกระพริบสี: อ่านธีมที่ผู้ใช้ตั้งไว้ก่อน styles.css โหลด
+  (function () {
+    try {
+      if (localStorage.getItem('dormpro-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) { /* เงียบไว้ */ }
+  })();
+</script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -40,10 +50,12 @@
   <div class="modal" style="max-width:420px;">
     <div class="modal-head"><h3>🔧 แจ้งซ่อม</h3><button class="btn btn-icon" onclick="closeModal('repair-modal')">✕</button></div>
     <input type="hidden" id="repair-room-id">
+    <input type="hidden" id="repair-room-status">
     <div class="field">
       <label>ห้อง</label>
       <div id="repair-room-label" style="font-weight:700; font-size:15px;">-</div>
     </div>
+    <p id="repair-status-note" class="help" style="margin:-8px 0 14px;"></p>
     <div class="field">
       <label>อะไรในห้องเสีย</label>
       <textarea id="repair-desc" rows="2" placeholder="เช่น แอร์ไม่เย็น, ก๊อกน้ำรั่ว, หลอดไฟขาด..."></textarea>
@@ -62,6 +74,7 @@
 
 <div id="toast"></div>
 
+<script src="js/theme.js"></script>
 <script src="js/api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/nav.js"></script>

@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ตั้งค่า — ระบบจัดการหอพัก</title>
+<script>
+  // ป้องกันจอกระพริบสี: อ่านธีมที่ผู้ใช้ตั้งไว้ก่อน styles.css โหลด
+  (function () {
+    try {
+      if (localStorage.getItem('dormpro-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) { /* เงียบไว้ */ }
+  })();
+</script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -21,6 +31,18 @@
     </div>
 
     <div class="card">
+      <div class="theme-switch-row">
+        <div class="t">
+          <b>🎨 โหมดแสดงผล</b>
+          <span>สลับระหว่างโหมดมืดกับโหมดสว่างของทั้งระบบ</span>
+        </div>
+        <div class="theme-switch" id="theme-switch" role="switch" tabindex="0" aria-checked="false">
+          <div class="knob">🌙</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
       <h3 style="margin-bottom:14px;">ข้อมูลหอพัก</h3>
       <div class="field">
         <label>ชื่อหอพัก</label>
@@ -136,6 +158,7 @@
 
 <div id="toast"></div>
 
+<script src="js/theme.js"></script>
 <script src="js/api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/nav.js"></script>

@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>สรุปยอดรายเดือน — DormPro</title>
+<script>
+  // ป้องกันจอกระพริบสี: อ่านธีมที่ผู้ใช้ตั้งไว้ก่อน styles.css โหลด
+  (function () {
+    try {
+      if (localStorage.getItem('dormpro-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) { /* เงียบไว้ */ }
+  })();
+</script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -137,6 +147,7 @@
 
 <div id="toast"></div>
 
+<script src="js/theme.js"></script>
 <script src="js/api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/nav.js"></script>

@@ -260,6 +260,7 @@ async function resetSystem() {
 
 (async function init() {
   renderNav('settings');
+  initThemeSwitch('theme-switch');
   await loadSettingsForm();
   await loadFloorEditor();
   await loadTrash();

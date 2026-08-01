@@ -48,6 +48,58 @@
   --font-body: 'Prompt', 'TH Sarabun New', system-ui, sans-serif;
 }
 
+/* =========================================================
+   Light mode — โทนสว่าง สะอาดตา อ่านง่าย ใช้สี Brand เดิม
+   เปิด/ปิดได้ที่หน้า "ตั้งค่าหอพัก" (สลับ [data-theme="light"] บน <html>)
+   ========================================================= */
+:root[data-theme="light"] {
+  --bg: #f4f5fb;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #eef0f9;
+  --bg-input: #ffffff;
+  --border: #dcdfef;
+  --border-soft: #e6e8f6;
+
+  --text: #20223d;
+  --text-muted: #6b6f95;
+
+  --brand: #6f5fe0;
+  --brand-strong: #5a49c9;
+  --brand-soft: rgba(111,95,224,0.10);
+  --brand-text: #5a49c9;
+
+  --sidebar-bg: #ffffff;
+  --sidebar-bg-2: #f4f5fb;
+  --sidebar-btn-active: #ece9fb;
+  --sidebar-text: #6b6f95;
+  --sidebar-heading: #9a9dc0;
+
+  --blue: #3b7fd1;
+  --blue-dark: #2f66a8;
+  --blue-soft: rgba(59,127,209,0.10);
+
+  --ok: #1f9d5b;
+  --ok-bg: rgba(31,157,91,0.12);
+  --warn: #b9791f;
+  --warn-bg: rgba(185,121,31,0.13);
+  --danger: #d1402a;
+  --danger-bg: rgba(209,64,42,0.12);
+
+  --shadow-sm: 0 1px 2px rgba(32,34,61,0.06);
+  --shadow: 0 6px 18px rgba(32,34,61,0.08);
+  --shadow-lg: 0 20px 44px rgba(32,34,61,0.14);
+}
+
+/* จุดที่ล็อกสีขาว/สีเข้มไว้ตรงๆ ในดีไซน์เดิม ต้องปรับเฉพาะตอนโหมดสว่าง เพื่อให้ยังอ่านง่ายและมี contrast พอ */
+[data-theme="light"] .nav-link { background: rgba(32,34,61,0.035); }
+[data-theme="light"] .nav-link:hover { background: rgba(32,34,61,0.07); border-color: #c7cbe8; color: var(--text); }
+[data-theme="light"] .nav-link.active { color: #fff; }
+[data-theme="light"] .btn:hover { background: #eef0fb; border-color: #c7cbe8; }
+[data-theme="light"] .btn-primary:hover { background: var(--brand-strong); border-color: var(--brand-strong); }
+[data-theme="light"] .toast-item { color: var(--text); }
+[data-theme="light"] input::placeholder, [data-theme="light"] textarea::placeholder { color: #a6aad0; }
+[data-theme="light"] .modal-backdrop { background: rgba(32,34,61,0.35); }
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -430,6 +482,26 @@ input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
 .room-row { display: grid; grid-template-columns: 90px 1fr 1fr 110px 34px; gap: 8px; margin-bottom: 8px; align-items: center; }
 .room-row-head { display: grid; grid-template-columns: 90px 1fr 1fr 110px 34px; gap: 8px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; padding: 0 2px; }
 @media (max-width: 720px) { .room-row, .room-row-head { grid-template-columns: 1fr 1fr; } .room-row-head { display: none; } }
+
+/* ---------- Theme switch (โหมดมืด/สว่าง) ---------- */
+.theme-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.theme-switch-row .t b { display: block; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+.theme-switch-row .t span { font-size: 12.5px; color: var(--text-muted); }
+.theme-switch {
+  position: relative; width: 64px; height: 34px; flex-shrink: 0;
+  border-radius: 999px; border: 1px solid var(--border-soft);
+  background: var(--bg-sunken); cursor: pointer;
+  display: flex; align-items: center; padding: 3px;
+  transition: background .2s ease;
+}
+.theme-switch .knob {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; box-shadow: 0 3px 10px rgba(111,95,224,0.4);
+  transition: transform .22s cubic-bezier(.4,0,.2,1), background .2s ease;
+}
+.theme-switch.is-light .knob { transform: translateX(30px); background: var(--warn); box-shadow: 0 3px 10px rgba(185,121,31,0.4); }
 
 /* Utility */
 .flex { display: flex; }
