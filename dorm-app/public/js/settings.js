@@ -146,11 +146,11 @@ async function saveAllSettings() {
 
 async function exportBackup() {
   try {
-    const [settings, floors, rooms, tenants, payments] = await Promise.all([
+    const [settings, floors, rooms, tenants, payments, expenses] = await Promise.all([
       Api.get('/settings'), Api.get('/floors'), Api.get('/rooms'),
-      Api.get('/tenants?status='), Api.get('/payments')
+      Api.get('/tenants?status='), Api.get('/payments'), Api.get('/expenses')
     ]);
-    const backup = { exportedAt: new Date().toISOString(), settings, floors, rooms, tenants, payments };
+    const backup = { exportedAt: new Date().toISOString(), settings, floors, rooms, tenants, payments, expenses };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -162,7 +162,7 @@ async function exportBackup() {
   } catch (e) { toast(e.message, 'error'); }
 }
 
-const TRASH_TYPE_LABEL = { floor: 'ชั้น', room: 'ห้อง', tenant: 'ผู้เช่า', payment: 'บิล' };
+const TRASH_TYPE_LABEL = { floor: 'ชั้น', room: 'ห้อง', tenant: 'ผู้เช่า', payment: 'บิล', expense: 'ค่าใช้จ่าย', full_backup: '🗄️ ข้อมูลทั้งหมด' };
 
 async function loadTrash() {
   const items = await Api.get('/trash');
@@ -171,25 +171,35 @@ async function loadTrash() {
     el.innerHTML = `<div class="empty" style="padding:20px;"><div class="ic">🗑️</div>ถังขยะว่างเปล่า</div>`;
     return;
   }
-  el.innerHTML = items.map((t) => `
-    <div class="flex" style="justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+  el.innerHTML = items.map((t) => {
+    const isFull = t.type === 'full_backup';
+    return `
+    <div class="flex" style="justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); ${isFull ? 'background:var(--danger-bg); border-radius:10px; padding:12px 10px;' : ''}">
       <div>
-        <span class="badge badge-muted">${TRASH_TYPE_LABEL[t.type] || t.type}</span>
+        <span class="badge ${isFull ? 'badge-danger' : 'badge-muted'}">${TRASH_TYPE_LABEL[t.type] || t.type}</span>
         <b style="margin-left:6px;">${t.label}</b>
         <div class="text-muted" style="font-size:12px;">ลบเมื่อ ${fmtDate(t.deletedAt)} · เหลือเวลากู้คืนอีก ${t.daysLeft} วัน</div>
       </div>
       <div class="flex gap-8">
-        <button class="btn btn-sm btn-primary" onclick="restoreTrashItem('${t.id}')">กู้คืน</button>
+        <button class="btn btn-sm btn-primary" onclick="restoreTrashItem('${t.id}','${t.type}')">กู้คืน</button>
         <button class="btn btn-sm btn-danger" onclick="purgeTrashItem('${t.id}')">ลบถาวร</button>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
-async function restoreTrashItem(id) {
+async function restoreTrashItem(id, type) {
+  const message = type === 'full_backup'
+    ? 'ต้องการกู้คืนข้อมูลทั้งหมดใช่หรือไม่? ข้อมูลปัจจุบันทั้งหมด (ชั้น ห้อง ผู้เช่า บิล และรายจ่าย) จะถูกแทนที่ด้วยข้อมูลชุดนี้ทันที'
+    : 'ต้องการกู้คืนรายการนี้ใช่หรือไม่?';
+  if (!(await confirmDialog(message))) return;
   try {
     await Api.post(`/trash/${id}/restore`, {});
     toast('กู้คืนข้อมูลเรียบร้อย');
+    if (type === 'full_backup') {
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+      return;
+    }
     await loadTrash();
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -204,13 +214,11 @@ async function purgeTrashItem(id) {
 }
 
 async function resetSystem() {
-  const step1 = await confirmDialog('ต้องการรีเซ็ตระบบทั้งหมดใช่หรือไม่? ข้อมูลชั้น ห้อง ผู้เช่า บิล และถังขยะ จะถูกล้างทั้งหมด');
-  if (!step1) return;
-  const step2 = await confirmDialog('ยืนยันอีกครั้ง — การรีเซ็ตนี้ย้อนกลับไม่ได้ (กู้คืนจากถังขยะก็ไม่ได้เช่นกัน) ต้องการดำเนินการต่อจริงหรือไม่?');
-  if (!step2) return;
+  const confirmed = await confirmDialog('ต้องการลบข้อมูลทั้งหมดใช่หรือไม่? (ชั้น ห้อง ผู้เช่า บิล และรายจ่าย) — ข้อมูลชุดนี้จะถูกเก็บไว้ในถังขยะ กู้คืนได้ภายใน 7 วัน');
+  if (!confirmed) return;
   try {
     await Api.post('/system/reset', {});
-    toast('รีเซ็ตระบบเรียบร้อย กำลังเริ่มตั้งค่าใหม่...');
+    toast('ลบข้อมูลทั้งหมดเรียบร้อย (กู้คืนได้ภายใน 7 วันจากถังขยะ) กำลังเริ่มตั้งค่าใหม่...');
     setTimeout(() => { window.location.href = 'index.html'; }, 1200);
   } catch (e) { toast(e.message, 'error'); }
 }

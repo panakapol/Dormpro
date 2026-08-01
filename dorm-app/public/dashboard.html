@@ -34,6 +34,31 @@
   </div>
 </div>
 
+<!-- Modal: แจ้งซ่อม -->
+<div class="modal-backdrop" id="repair-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h3>🔧 แจ้งซ่อม</h3><button class="btn btn-icon" onclick="closeModal('repair-modal')">✕</button></div>
+    <input type="hidden" id="repair-room-id">
+    <div class="field">
+      <label>ห้อง</label>
+      <div id="repair-room-label" style="font-weight:700; font-size:15px;">-</div>
+    </div>
+    <div class="field">
+      <label>อะไรในห้องเสีย</label>
+      <textarea id="repair-desc" rows="2" placeholder="เช่น แอร์ไม่เย็น, ก๊อกน้ำรั่ว, หลอดไฟขาด..."></textarea>
+    </div>
+    <div class="field">
+      <label>ค่าใช้จ่ายซ่อม (บาท)</label>
+      <input id="repair-cost" type="number" min="0" value="0" placeholder="0">
+      <div class="help">ถ้ายังไม่ทราบราคาแน่นอน ใส่ 0 ไปก่อนได้ แล้วมาเพิ่มรายจ่ายทีหลังในหน้า "สรุปยอดรายเดือน"</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('repair-modal')">ยกเลิก</button>
+      <button class="btn btn-warn" onclick="submitRepair()">🔧 บันทึกแจ้งซ่อม</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="js/api.js"></script>

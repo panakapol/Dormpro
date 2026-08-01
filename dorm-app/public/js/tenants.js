@@ -70,6 +70,7 @@ async function openTenantModal(tenantId, preselectRoomId) {
     document.getElementById('tenant-phone').value = t.phone || '';
     document.getElementById('tenant-contract').value = t.contractMonths;
     document.getElementById('tenant-start').value = t.startDate;
+    document.getElementById('tenant-deposit').value = t.deposit || 0;
     document.getElementById('tenant-note').value = t.note || '';
     if (t.status === 'active') document.getElementById('tenant-moveout-btn').style.display = 'inline-flex';
   } else {
@@ -78,6 +79,7 @@ async function openTenantModal(tenantId, preselectRoomId) {
     document.getElementById('tenant-phone').value = '';
     document.getElementById('tenant-contract').value = '6';
     document.getElementById('tenant-start').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('tenant-deposit').value = 0;
     document.getElementById('tenant-note').value = '';
   }
   document.getElementById('tenant-modal').classList.add('open');
@@ -90,16 +92,17 @@ async function submitTenant() {
   const phone = document.getElementById('tenant-phone').value.trim();
   const contractMonths = document.getElementById('tenant-contract').value;
   const startDate = document.getElementById('tenant-start').value;
+  const deposit = document.getElementById('tenant-deposit').value;
   const note = document.getElementById('tenant-note').value.trim();
 
   if (!name || !startDate || (!id && !roomId)) return toast('กรุณากรอกข้อมูลให้ครบ', 'error');
 
   try {
     if (id) {
-      await Api.put('/tenants/' + id, { name, phone, contractMonths, startDate, note });
+      await Api.put('/tenants/' + id, { name, phone, contractMonths, startDate, deposit, note });
       toast('บันทึกการแก้ไขเรียบร้อย');
     } else {
-      await Api.post('/tenants', { roomId, name, phone, contractMonths, startDate, note });
+      await Api.post('/tenants', { roomId, name, phone, contractMonths, startDate, deposit, note });
       toast('รับผู้เช่าเข้าอยู่เรียบร้อย');
     }
     closeModal('tenant-modal');

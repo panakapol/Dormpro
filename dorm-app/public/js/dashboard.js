@@ -96,8 +96,16 @@ async function openRoomModal(roomId) {
   if (room.status === 'vacant') {
     actionsHtml = `
       <button class="btn btn-green btn-block mt-8" onclick="checkinRoom('${room.id}')">✅ รับผู้เช่า (Check-in)</button>
-      <button class="btn btn-warn btn-block mt-8" onclick="reportDamage('${room.id}')">🔧 แจ้งซ่อม</button>`;
+      <button class="btn btn-warn btn-block mt-8" onclick="openRepairModal('${room.id}', '${room.roomNumber}')">🔧 แจ้งซ่อม</button>`;
   } else if (room.status === 'damaged') {
+    const repairs = await Api.get('/expenses?roomId=' + room.id + '&category=repair');
+    extraHtml = `
+      <div class="detail-card">
+        <h4>ประวัติการแจ้งซ่อม</h4>
+        ${repairs.length ? repairs.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map((r) => `
+          <div class="detail-row"><span>${r.description || '(ไม่ได้ระบุ)'} <span class="text-muted" style="font-size:11px;">· ${r.month}</span></span><span>฿${fmtMoney(r.amount)}</span></div>
+        `).join('') : '<p style="margin:0;">ยังไม่มีประวัติการแจ้งซ่อม</p>'}
+      </div>`;
     actionsHtml = `<button class="btn btn-green btn-block mt-8" onclick="markFixed('${room.id}')">✅ ซ่อมเสร็จแล้ว (กลับเป็นห้องว่าง)</button>`;
   } else if (room.status === 'occupied') {
     const tenants = await Api.get('/tenants?roomId=' + room.id + '&status=active');
@@ -120,6 +128,7 @@ async function openRoomModal(roomId) {
           <div class="detail-row"><span>วันเริ่มสัญญา</span><span>${fmtDate(tenant.startDate)}</span></div>
           <div class="detail-row"><span>วันสิ้นสุดสัญญา</span><span>${fmtDate(tenant.endDate)}</span></div>
           <div class="detail-row"><span>สถานะสัญญา</span><span>${contractStatus}</span></div>
+          <div class="detail-row"><span>เงินมัดจำ</span><span>฿${fmtMoney(tenant.deposit || 0)}</span></div>
         </div>
         <div class="detail-card">
           <h4>ประวัติบิล</h4>
@@ -181,11 +190,32 @@ async function checkoutTenant(tenantId) {
   } catch (e) { toast(e.message, 'error'); }
 }
 
-async function reportDamage(roomId) {
-  if (!(await confirmDialog('แจ้งซ่อมห้องนี้? ห้องจะถูกปรับเป็น "ชำรุด" และไม่แสดงเป็นห้องว่างจนกว่าจะซ่อมเสร็จ'))) return;
+function openRepairModal(roomId, roomNumber) {
+  document.getElementById('repair-room-id').value = roomId;
+  document.getElementById('repair-room-label').textContent = 'ห้อง ' + roomNumber;
+  document.getElementById('repair-desc').value = '';
+  document.getElementById('repair-cost').value = 0;
+  document.getElementById('repair-modal').classList.add('open');
+}
+
+async function submitRepair() {
+  const roomId = document.getElementById('repair-room-id').value;
+  const description = document.getElementById('repair-desc').value.trim();
+  const amount = document.getElementById('repair-cost').value;
+
+  if (!description) return toast('กรุณาระบุว่าอะไรในห้องเสีย', 'error');
+
   try {
     await Api.put(`/rooms/${roomId}/status`, { status: 'damaged' });
-    toast('แจ้งซ่อมเรียบร้อย');
+    await Api.post('/expenses', {
+      category: 'repair',
+      roomId,
+      description,
+      amount,
+      month: new Date().toISOString().slice(0, 7)
+    });
+    toast('แจ้งซ่อมเรียบร้อย บันทึกค่าใช้จ่ายแล้ว');
+    closeModal('repair-modal');
     closeModal('room-modal');
     await loadRooms();
     await loadSidebarStats();

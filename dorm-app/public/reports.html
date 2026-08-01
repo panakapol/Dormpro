@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <div class="card table-wrap">
+    <div class="card table-wrap" style="margin-bottom:28px;">
       <table>
         <thead>
           <tr>
@@ -58,7 +58,81 @@
       </table>
       <div id="report-empty"></div>
     </div>
+
+    <div class="topbar" style="border-bottom:none; margin-bottom:12px; padding-bottom:0;">
+      <div>
+        <h1 style="font-size:18px;">รายจ่ายของหอพัก</h1>
+        <div class="sub">ค่าน้ำ-ไฟที่หอพักจ่ายจริง และค่าซ่อมแซมอุปกรณ์ชำรุดในแต่ละห้อง</div>
+      </div>
+      <button class="btn btn-primary" onclick="openExpenseModal()">+ เพิ่มรายจ่าย</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card warn">
+        <div class="stat-ic">🔧</div>
+        <div class="label">ค่าซ่อมแซม</div>
+        <div class="value" id="e-repair">฿0.00</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ic">💡</div>
+        <div class="label">ค่าน้ำ-ไฟ (หอพักจ่าย)</div>
+        <div class="value" id="e-utility">฿0.00</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ic">📦</div>
+        <div class="label">ค่าใช้จ่ายอื่น ๆ</div>
+        <div class="value" id="e-other">฿0.00</div>
+      </div>
+      <div class="card stat-card danger">
+        <div class="stat-ic">Σ</div>
+        <div class="label">รายจ่ายรวม</div>
+        <div class="value" id="e-total">฿0.00</div>
+      </div>
+    </div>
+
+    <div class="card stat-card accent" style="margin-bottom:24px;">
+      <div class="stat-ic">📊</div>
+      <div class="label">กำไร-ขาดทุนสุทธิเดือนนี้ (รับชำระแล้ว − รายจ่ายรวม)</div>
+      <div class="value" id="e-net">฿0.00</div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr><th>รายการ</th><th>ประเภท</th><th>ห้อง</th><th>จำนวนเงิน</th><th></th></tr>
+        </thead>
+        <tbody id="expense-rows"></tbody>
+      </table>
+      <div id="expense-empty"></div>
+    </div>
   </main>
+</div>
+
+<!-- Modal: เพิ่มรายจ่าย -->
+<div class="modal-backdrop" id="expense-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h3>เพิ่มรายจ่าย</h3><button class="btn btn-icon" onclick="closeModal('expense-modal')">✕</button></div>
+    <div class="field">
+      <label>ประเภท</label>
+      <select id="exp-category">
+        <option value="utility">ค่าน้ำ-ไฟที่หอพักจ่าย</option>
+        <option value="other">ค่าใช้จ่ายอื่น ๆ</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>รายละเอียด</label>
+      <input id="exp-desc" placeholder="เช่น ค่าไฟฟ้าส่วนกลางเดือนนี้">
+    </div>
+    <div class="field">
+      <label>จำนวนเงิน (บาท)</label>
+      <input id="exp-amount" type="number" min="0" value="0">
+    </div>
+    <div class="help" style="margin-bottom:14px;">รายการนี้จะถูกบันทึกไว้ในเดือนที่กำลังดูอยู่ (<span id="exp-target-month"></span>)</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('expense-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitExpense()">บันทึก</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>

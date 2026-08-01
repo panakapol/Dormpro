@@ -122,23 +122,33 @@ p { margin: 0 0 8px; color: var(--text-muted); }
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
-  color: var(--sidebar-text);
+  color: var(--text);
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--border-soft);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
-.nav-link:hover { background: rgba(255,255,255,0.05); color: #fff; }
+.nav-link:hover { background: rgba(255,255,255,0.09); border-color: #454875; color: #fff; }
 .nav-link.active {
   background: var(--brand);
+  border-color: var(--brand);
   color: #fff;
   box-shadow: 0 6px 16px rgba(111,95,224,0.35);
 }
 .nav-link .ic {
   width: 22px; height: 22px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 14.5px; flex-shrink: 0; opacity: .9;
+  font-size: 14.5px; flex-shrink: 0; opacity: 1;
 }
+.nav-link .ic.dot { font-size: 11px; }
+.nav-link .ic.dot-vacant { color: var(--ok); }
+.nav-link .ic.dot-occupied { color: var(--danger); }
+.nav-link .ic.dot-damaged { color: var(--warn); }
+.nav-link.active .ic.dot-vacant,
+.nav-link.active .ic.dot-occupied,
+.nav-link.active .ic.dot-damaged { color: #fff; }
 
 .sidebar-footer {
   margin-top: auto;
@@ -429,12 +439,28 @@ input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
 .text-muted { color: var(--text-muted); }
 .text-right { text-align: right; }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; padding: 10px; border-right: none; border-bottom: 1px solid var(--border-soft); }
+  .sidebar {
+    width: 100%; padding: 10px 10px 12px; border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--sidebar-bg-2);
+  }
   .nav-heading { display: none; }
-  .nav-group { flex-direction: row; overflow-x: auto; }
-  .nav-link { flex-shrink: 0; }
+  .nav-group {
+    flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-group + .nav-heading { display: none; }
+  .nav-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 15px;
+    font-size: 13.5px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+  .nav-link:active { transform: scale(0.97); }
   .sidebar-footer { display: none; }
   .sidebar-brand { display: none; }
   .main { padding: 18px 16px 40px; }

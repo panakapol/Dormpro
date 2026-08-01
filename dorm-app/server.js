@@ -16,6 +16,7 @@ app.use('/api', require('./routes/rooms'));       // /api/floors, /api/rooms
 app.use('/api/tenants', require('./routes/tenants'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/dashboard', require('./routes/dashboard'));
+app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/receipt', require('./routes/receipt'));
 app.use('/api/trash', require('./routes/trash'));
 app.use('/api/system', require('./routes/system'));

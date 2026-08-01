@@ -40,6 +40,25 @@ router.post('/:id/restore', async (req, res) => {
     }
   } else if (type === 'payment') {
     await db.collection('payments').insertOne(data);
+  } else if (type === 'expense') {
+    await db.collection('expenses').insertOne(data);
+  } else if (type === 'full_backup') {
+    // กู้คืนข้อมูลทั้งหมด: ล้างข้อมูลปัจจุบันแล้วแทนที่ด้วยข้อมูลชุดก่อนล้างระบบ
+    await db.collection('floors').deleteMany({});
+    await db.collection('rooms').deleteMany({});
+    await db.collection('tenants').deleteMany({});
+    await db.collection('payments').deleteMany({});
+    await db.collection('expenses').deleteMany({});
+
+    if (data.floors && data.floors.length) await db.collection('floors').insertMany(data.floors);
+    if (data.rooms && data.rooms.length) await db.collection('rooms').insertMany(data.rooms);
+    if (data.tenants && data.tenants.length) await db.collection('tenants').insertMany(data.tenants);
+    if (data.payments && data.payments.length) await db.collection('payments').insertMany(data.payments);
+    if (data.expenses && data.expenses.length) await db.collection('expenses').insertMany(data.expenses);
+    if (data.settings) await db.collection('settings').updateOne({ key: 'main' }, { $set: data.settings }, { upsert: true });
+
+    await db.collection('trash').deleteOne({ id: req.params.id });
+    return res.json({ success: true, fullRestore: true });
   } else {
     return res.status(400).json({ error: 'ไม่รู้จักประเภทข้อมูลนี้' });
   }

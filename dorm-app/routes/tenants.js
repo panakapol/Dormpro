@@ -38,7 +38,7 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const db = getDB();
-  const { roomId, name, phone, contractMonths, startDate, note } = req.body;
+  const { roomId, name, phone, contractMonths, startDate, note, deposit } = req.body;
   if (!roomId || !name || !contractMonths || !startDate) {
     return res.status(400).json({ error: 'กรุณาระบุ roomId, name, contractMonths และ startDate' });
   }
@@ -59,6 +59,7 @@ router.post('/', async (req, res) => {
     startDate,
     endDate: addMonths(startDate, contractMonths),
     rentAtSigning: room.rent,
+    deposit: Number(deposit || 0),
     status: 'active',
     createdAt: new Date().toISOString()
   };
@@ -72,13 +73,14 @@ router.put('/:id', async (req, res) => {
   const db = getDB();
   const existing = await db.collection('tenants').findOne({ id: req.params.id });
   if (!existing) return res.status(404).json({ error: 'ไม่พบผู้เช่ารายนี้' });
-  const { name, phone, note, contractMonths, startDate } = req.body;
+  const { name, phone, note, contractMonths, startDate, deposit } = req.body;
   const updates = {};
   if (name !== undefined) updates.name = name;
   if (phone !== undefined) updates.phone = phone;
   if (note !== undefined) updates.note = note;
   if (contractMonths !== undefined) updates.contractMonths = Number(contractMonths);
   if (startDate !== undefined) updates.startDate = startDate;
+  if (deposit !== undefined) updates.deposit = Number(deposit);
   if (updates.contractMonths || updates.startDate) {
     const base = updates.startDate || existing.startDate;
     const months = updates.contractMonths || existing.contractMonths;
