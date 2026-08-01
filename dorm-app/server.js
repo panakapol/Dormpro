@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { connectDB } = require('./db');
+const { checkAndSendScheduled } = require('./lib/contractAlerts');
 
 const app = express();
 
@@ -34,6 +35,7 @@ const PORT = process.env.PORT || 3000;
 
 async function start() {
   await connectDB(); // ต่อ MongoDB ก่อนเปิดรับ request เสมอ กันข้อมูลไม่พร้อมตอนเริ่มเซิร์ฟเวอร์
+  setInterval(() => { checkAndSendScheduled(); }, 60 * 1000);
   app.listen(PORT, () => console.log(`🏠 Dorm Manager server running at http://localhost:${PORT}`));
 }
 

@@ -91,10 +91,14 @@ async function loadSidebarStats() {
     const s = await Api.get('/dashboard/summary');
     const box = document.getElementById('sidebar-stats');
     if (!box) return;
+    const expiringRow = s.expiringCount > 0
+      ? `<div class="row"><span>สัญญาใกล้หมด</span><b class="warn">${s.expiringCount} ห้อง</b></div>`
+      : '';
     box.innerHTML = `
       <div class="row"><span>ห้องว่าง</span><b class="ok">${s.vacant} ห้อง</b></div>
       <div class="row"><span>ห้องเต็ม</span><b class="danger">${s.occupied} ห้อง</b></div>
       <div class="row"><span>ชำรุด</span><b class="warn">${s.damaged} ห้อง</b></div>
+      ${expiringRow}
       <div class="row total"><span>ทั้งหมด</span><b>${s.totalRooms} ห้อง</b></div>
     `;
   } catch (e) { /* เงียบไว้ */ }

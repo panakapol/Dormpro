@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { getDB } = require('../db');
+const { getExpiringTenants } = require('../lib/contractAlerts');
 
 router.get('/summary', async (req, res) => {
   const db = getDB();
@@ -43,11 +44,14 @@ router.get('/summary', async (req, res) => {
     };
   });
 
+  const expiringContracts = await getExpiringTenants(Number(settings.contractAlertDaysBefore || 15));
+
   res.json({
     dormName: settings.dormName, address: settings.address,
     totalFloors: floors.length, totalRooms, occupied, vacant, damaged, occupancyRate,
     activeTenants: tenants.filter((t) => t.status === 'active').length,
-    overdueCount, expectedThisMonth, collectedThisMonth, floorBreakdown
+    overdueCount, expectedThisMonth, collectedThisMonth, floorBreakdown,
+    expiringContracts, expiringCount: expiringContracts.length
   });
 });
 

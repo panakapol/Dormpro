@@ -15,6 +15,33 @@ function roomIcon(room) {
   return room.roomType === 'fan' ? '🌀' : '❄️';
 }
 
+async function loadExpiringWidget() {
+  const box = document.getElementById('expiring-widget');
+  if (!box) return;
+  try {
+    const summary = await Api.get('/dashboard/summary');
+    const list = summary.expiringContracts || [];
+    if (!list.length) { box.innerHTML = ''; return; }
+    const rows = list.slice(0, 8).map((t) => {
+      const when = t.daysLeft < 0
+        ? `<span class="badge badge-danger">เกินกำหนด ${Math.abs(t.daysLeft)} วัน</span>`
+        : t.daysLeft === 0
+          ? `<span class="badge badge-danger">หมดอายุวันนี้</span>`
+          : `<span class="badge badge-warn">เหลืออีก ${t.daysLeft} วัน</span>`;
+      return `
+        <div class="detail-row" style="cursor:pointer;" onclick="window.location='tenants.html?edit=${t.tenantId}'">
+          <span>${t.floorName ? t.floorName + ' / ' : ''}ห้อง ${t.roomNumber} — ${t.tenantName} <span class="text-muted" style="font-size:11.5px;">(หมด ${fmtDate(t.endDate)})</span></span>
+          <span>${when}</span>
+        </div>`;
+    }).join('');
+    box.innerHTML = `
+      <div class="card mb-16" style="border-color:var(--warn);">
+        <h4 style="margin-bottom:8px;">⏰ สัญญาใกล้หมดอายุ (${list.length} ห้อง)</h4>
+        ${rows}
+      </div>`;
+  } catch (e) { /* เงียบไว้ ไม่ให้บล็อกหน้าหลัก */ }
+}
+
 async function loadRooms() {
   const statusFilter = getQueryParam('status');
   const titleEl = document.getElementById('page-title');
@@ -25,6 +52,7 @@ async function loadRooms() {
   } else {
     titleEl.textContent = 'ห้องทั้งหมด';
     subEl.textContent = 'ภาพรวมห้องพักทั้งหมด แบ่งตามชั้น';
+    await loadExpiringWidget();
   }
 
   const floors = await Api.get('/floors');
@@ -180,10 +208,12 @@ function billTenant(tenantId) {
 }
 
 async function checkoutTenant(tenantId) {
-  if (!(await confirmDialog('ยืนยันว่าผู้เช่ารายนี้ย้ายออกแล้ว? ห้องจะถูกปรับเป็น "ว่าง"'))) return;
+  const tenant = await Api.get('/tenants/' + tenantId);
+  const result = await checkoutDialog(tenant);
+  if (!result) return;
   try {
-    await Api.post(`/tenants/${tenantId}/move-out`, {});
-    toast('บันทึกการย้ายออกเรียบร้อย');
+    await Api.post(`/tenants/${tenantId}/move-out`, result);
+    toast(`บันทึกการย้ายออกเรียบร้อย — คืนเงินมัดจำ ฿${fmtMoney(result.refundAmount)}`);
     closeModal('room-modal');
     await loadRooms();
     await loadSidebarStats();

@@ -436,6 +436,7 @@ input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
 .gap-8 { gap: 8px; }
 .mt-8 { margin-top: 8px; }
 .mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
 .text-muted { color: var(--text-muted); }
 .text-right { text-align: right; }
 

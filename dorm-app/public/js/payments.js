@@ -78,6 +78,7 @@ async function loadPayments() {
         <td>${statusBadge(p.status)}</td>
         <td class="text-right">
           <div class="flex gap-8" style="justify-content:flex-end;">
+            ${p.status !== 'paid' ? `<button class="btn btn-sm" onclick="editPayment('${p.id}')">แก้ไข</button>` : ''}
             ${p.status !== 'paid' ? `<button class="btn btn-sm" onclick="markPaid('${p.id}')">รับชำระ</button>` : ''}
             <a class="btn btn-sm" href="receipt.html?paymentId=${p.id}" target="_blank">พิมพ์ใบเสร็จ</a>
             <button class="btn btn-sm btn-danger" onclick="deletePayment('${p.id}')">ลบ</button>
@@ -96,44 +97,136 @@ function onTenantChange() {
   const sel = document.getElementById('pay-tenant');
   const opt = sel.options[sel.selectedIndex];
   document.getElementById('pay-rent').value = opt ? (opt.dataset.rent || 0) : 0;
+  loadLastMeterForTenant(opt ? opt.value : '');
+}
+
+async function loadLastMeterForTenant(tenantId) {
+  let prevWater = 0, prevElectric = 0;
+  if (tenantId) {
+    try {
+      const m = await Api.get('/payments/last-meter/' + tenantId);
+      prevWater = m.prevWaterMeter || 0;
+      prevElectric = m.prevElectricMeter || 0;
+    } catch (e) { /* ถ้าดึงไม่สำเร็จ ใช้ 0 ไปก่อน แก้เองได้ */ }
+  }
+  document.getElementById('pay-water-prev').value = prevWater;
+  document.getElementById('pay-water-curr').value = prevWater;
+  document.getElementById('pay-electric-prev').value = prevElectric;
+  document.getElementById('pay-electric-curr').value = prevElectric;
   recalcPreview();
 }
 
 function recalcPreview() {
   const rent = Number(document.getElementById('pay-rent').value || 0);
-  const water = Number(document.getElementById('pay-water-units').value || 0) * (settingsCache.waterRate || 0);
-  const electric = Number(document.getElementById('pay-electric-units').value || 0) * (settingsCache.electricRate || 0);
+  const waterPrev = Number(document.getElementById('pay-water-prev').value || 0);
+  const waterCurr = Number(document.getElementById('pay-water-curr').value || 0);
+  const electricPrev = Number(document.getElementById('pay-electric-prev').value || 0);
+  const electricCurr = Number(document.getElementById('pay-electric-curr').value || 0);
+  const waterUnits = Math.max(0, waterCurr - waterPrev);
+  const electricUnits = Math.max(0, electricCurr - electricPrev);
+  document.getElementById('pay-water-units-display').textContent = waterUnits;
+  document.getElementById('pay-electric-units-display').textContent = electricUnits;
+
+  const water = waterUnits * (settingsCache.waterRate || 0);
+  const electric = electricUnits * (settingsCache.electricRate || 0);
   const other = Number(document.getElementById('pay-other').value || 0);
   document.getElementById('pay-preview-total').textContent = '฿' + fmtMoney(rent + water + electric + other);
 }
 
 function openPaymentModal() {
   if (!activeTenants.length) return toast('ยังไม่มีผู้เช่าที่กำลังเช่าอยู่', 'error');
+  document.getElementById('payment-modal-title').textContent = 'ออกบิลใหม่';
+  document.getElementById('pay-submit-btn').textContent = 'สร้างบิล';
+  document.getElementById('pay-id').value = '';
+  document.getElementById('pay-tenant').disabled = false;
   const now = new Date();
   document.getElementById('pay-month').value = now.toISOString().slice(0, 7);
   const due = new Date(now.getFullYear(), now.getMonth(), 5).toISOString().slice(0, 10);
   document.getElementById('pay-due').value = due;
-  document.getElementById('pay-water-units').value = 0;
-  document.getElementById('pay-electric-units').value = 0;
   document.getElementById('pay-other').value = 0;
   onTenantChange();
   document.getElementById('payment-modal').classList.add('open');
 }
 
+async function editPayment(id) {
+  const p = await Api.get('/payments/' + id);
+  const tenant = (await Api.get('/tenants?status=')).find((t) => t.id === p.tenantId);
+
+  document.getElementById('payment-modal-title').textContent = 'แก้ไขบิล';
+  document.getElementById('pay-submit-btn').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('pay-id').value = id;
+
+  const sel = document.getElementById('pay-tenant');
+  if (![...sel.options].some((o) => o.value === p.tenantId) && tenant) {
+    sel.insertAdjacentHTML('afterbegin', `<option value="${tenant.id}" data-rent="${tenant.rentAtSigning}">${tenant.name} — ห้อง ${tenant.room ? tenant.room.roomNumber : '-'}</option>`);
+  }
+  sel.value = p.tenantId;
+  sel.disabled = true; // แก้ไขบิลเดิม ไม่ให้เปลี่ยนผู้เช่า
+
+  document.getElementById('pay-rent').value = p.rent;
+  document.getElementById('pay-month').value = p.month;
+  document.getElementById('pay-due').value = p.dueDate;
+  document.getElementById('pay-water-prev').value = p.prevWaterMeter || 0;
+  document.getElementById('pay-water-curr').value = p.currWaterMeter || 0;
+  document.getElementById('pay-electric-prev').value = p.prevElectricMeter || 0;
+  document.getElementById('pay-electric-curr').value = p.currElectricMeter || 0;
+  document.getElementById('pay-other').value = p.other || 0;
+  recalcPreview();
+  document.getElementById('payment-modal').classList.add('open');
+}
+
 async function submitPayment() {
+  const id = document.getElementById('pay-id').value;
   const tenantId = document.getElementById('pay-tenant').value;
   const month = document.getElementById('pay-month').value;
   const dueDate = document.getElementById('pay-due').value;
-  const waterUnits = document.getElementById('pay-water-units').value;
-  const electricUnits = document.getElementById('pay-electric-units').value;
+  const prevWaterMeter = document.getElementById('pay-water-prev').value;
+  const currWaterMeter = document.getElementById('pay-water-curr').value;
+  const prevElectricMeter = document.getElementById('pay-electric-prev').value;
+  const currElectricMeter = document.getElementById('pay-electric-curr').value;
   const other = document.getElementById('pay-other').value;
 
   if (!tenantId || !month || !dueDate) return toast('กรุณากรอกข้อมูลให้ครบ', 'error');
+  if (Number(currWaterMeter) < Number(prevWaterMeter) || Number(currElectricMeter) < Number(prevElectricMeter)) {
+    return toast('เลขมิเตอร์เดือนนี้ต้องไม่น้อยกว่าเดือนก่อน', 'error');
+  }
+
+  const body = { tenantId, month, dueDate, prevWaterMeter, currWaterMeter, prevElectricMeter, currElectricMeter, other };
 
   try {
-    await Api.post('/payments', { tenantId, month, dueDate, waterUnits, electricUnits, other });
-    toast('สร้างบิลเรียบร้อย');
+    if (id) {
+      await Api.put('/payments/' + id, body);
+      toast('บันทึกการแก้ไขบิลเรียบร้อย');
+    } else {
+      await Api.post('/payments', body);
+      toast('สร้างบิลเรียบร้อย');
+    }
     closeModal('payment-modal');
+    await loadPayments();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function openBulkModal() {
+  const now = new Date();
+  document.getElementById('bulk-month').value = now.toISOString().slice(0, 7);
+  const due = new Date(now.getFullYear(), now.getMonth(), 5).toISOString().slice(0, 10);
+  document.getElementById('bulk-due').value = due;
+  document.getElementById('bulk-modal').classList.add('open');
+}
+
+async function submitBulk() {
+  const month = document.getElementById('bulk-month').value;
+  const dueDate = document.getElementById('bulk-due').value;
+  if (!month || !dueDate) return toast('กรุณากรอกข้อมูลให้ครบ', 'error');
+
+  try {
+    const result = await Api.post('/payments/bulk-generate', { month, dueDate });
+    closeModal('bulk-modal');
+    if (result.createdCount === 0) {
+      toast('ผู้เช่าทุกคนมีบิลของเดือนนี้แล้ว ไม่มีอะไรต้องสร้างเพิ่ม');
+    } else {
+      toast(`สร้างบิลเรียบร้อย ${result.createdCount} ห้อง` + (result.skippedCount ? ` (ข้าม ${result.skippedCount} ห้องที่มีบิลอยู่แล้ว)` : ''));
+    }
     await loadPayments();
   } catch (e) { toast(e.message, 'error'); }
 }

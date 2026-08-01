@@ -117,10 +117,12 @@ async function submitTenant() {
 
 async function moveOutTenant() {
   const id = document.getElementById('tenant-id').value;
-  if (!(await confirmDialog('ยืนยันว่าผู้เช่ารายนี้ย้ายออกแล้ว? ห้องจะถูกปรับเป็น "ว่าง"'))) return;
+  const tenant = await Api.get('/tenants/' + id);
+  const result = await checkoutDialog(tenant);
+  if (!result) return;
   try {
-    await Api.post(`/tenants/${id}/move-out`, {});
-    toast('บันทึกการย้ายออกเรียบร้อย');
+    await Api.post(`/tenants/${id}/move-out`, result);
+    toast(`บันทึกการย้ายออกเรียบร้อย — คืนเงินมัดจำ ฿${fmtMoney(result.refundAmount)}`);
     closeModal('tenant-modal');
     if (getQueryParam('edit')) {
       window.location = 'dashboard.html';

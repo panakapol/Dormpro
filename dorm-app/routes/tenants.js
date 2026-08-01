@@ -95,9 +95,41 @@ router.post('/:id/move-out', async (req, res) => {
   const db = getDB();
   const tenant = await db.collection('tenants').findOne({ id: req.params.id });
   if (!tenant) return res.status(404).json({ error: 'ไม่พบผู้เช่ารายนี้' });
-  await db.collection('tenants').updateOne({ id: req.params.id }, { $set: { status: 'moved_out', movedOutAt: new Date().toISOString() } });
+
+  const deposit = tenant.deposit || 0;
+  const deductionAmount = Math.min(deposit, Math.max(0, Number(req.body.deductionAmount || 0)));
+  const deductionNote = (req.body.deductionNote || '').toString().trim().slice(0, 300);
+  const refundAmount = req.body.refundAmount !== undefined
+    ? Math.max(0, Number(req.body.refundAmount))
+    : Math.max(0, deposit - deductionAmount);
+
+  await db.collection('tenants').updateOne({ id: req.params.id }, {
+    $set: {
+      status: 'moved_out',
+      movedOutAt: new Date().toISOString(),
+      depositDeduction: deductionAmount,
+      depositDeductionNote: deductionNote,
+      depositRefund: refundAmount
+    }
+  });
   await db.collection('rooms').updateOne({ id: tenant.roomId }, { $set: { status: 'vacant' } });
-  res.json({ success: true });
+
+  // บันทึกเงินมัดจำที่คืนเป็นรายจ่าย เพื่อให้ไปโผล่ในหน้าสรุปยอดรายเดือน (รายรับ-รายจ่าย)
+  if (refundAmount > 0) {
+    const month = new Date().toISOString().slice(0, 7);
+    const description = `คืนเงินมัดจำ - ${tenant.name}` + (deductionNote ? ` (หัก: ${deductionNote})` : '');
+    await db.collection('expenses').insertOne({
+      id: genId(),
+      category: 'other',
+      description,
+      amount: refundAmount,
+      month,
+      roomId: tenant.roomId,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  res.json({ success: true, deposit, deductionAmount, deductionNote, refundAmount });
 });
 
 router.delete('/:id', async (req, res) => {

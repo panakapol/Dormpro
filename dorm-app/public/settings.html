@@ -62,6 +62,36 @@
     </div>
 
     <div class="card mt-16">
+      <h3 style="margin-bottom:4px;">🔔 แจ้งเตือนสัญญาใกล้หมดอายุ (Discord)</h3>
+      <p style="margin-bottom:14px;">ระบบจะส่งข้อความสรุปห้องที่สัญญาใกล้หมดอายุเข้า Discord ของหอพักให้อัตโนมัติทุกวัน ตามเวลาที่ตั้งไว้ด้านล่าง (ยึดตามเวลาไทยจริง ไม่ว่าเซิร์ฟเวอร์จะตั้งโซนเวลาอะไรไว้)</p>
+      <div class="field">
+        <label class="flex gap-8" style="align-items:center; cursor:pointer;">
+          <input id="s-contractAlertEnabled" type="checkbox" style="width:auto;">
+          <span>เปิดใช้งานแจ้งเตือนอัตโนมัติ</span>
+        </label>
+      </div>
+      <div class="field">
+        <label>Discord Webhook URL ของหอพัก</label>
+        <input id="s-contractAlertWebhookUrl" placeholder="https://discord.com/api/webhooks/...">
+        <div class="help">สร้างได้จาก Discord: การรวม (Integrations) &gt; Webhooks &gt; สร้างเว็บฮุกใหม่ แล้วคัดลอก URL มาวางที่นี่</div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>แจ้งล่วงหน้ากี่วันก่อนหมดสัญญา</label>
+          <input id="s-contractAlertDaysBefore" type="number" min="1">
+        </div>
+        <div class="field">
+          <label>เวลาที่ส่งแจ้งเตือนทุกวัน (เวลาไทย)</label>
+          <input id="s-contractAlertTime" type="time">
+        </div>
+      </div>
+      <div class="flex gap-8 mt-8">
+        <button class="btn" onclick="testContractWebhook()">🧪 ทดสอบการเชื่อมต่อ</button>
+        <button class="btn" onclick="sendContractAlertNow()">📨 ส่งแจ้งเตือนตอนนี้เลย</button>
+      </div>
+    </div>
+
+    <div class="card mt-16">
       <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h3 style="margin-bottom:0;">🏢 ชั้นและห้องพัก</h3>
         <button class="btn btn-primary btn-sm" onclick="addFloorInline()">+ เพิ่มชั้น</button>

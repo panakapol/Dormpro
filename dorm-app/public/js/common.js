@@ -37,6 +37,57 @@ function confirmDialog(message) {
   });
 }
 
+// ใช้ตอนกด Check-out ผู้เช่า — ถามว่าจะหักค่าเสียหายเท่าไหร่ และคืนเงินมัดจำเท่าไหร่
+// คืนค่าเป็น { deductionAmount, deductionNote, refundAmount } หรือ null ถ้ายกเลิก
+function checkoutDialog(tenant) {
+  return new Promise((resolve) => {
+    let backdrop = document.getElementById('checkout-backdrop');
+    if (backdrop) backdrop.remove();
+    backdrop = document.createElement('div');
+    backdrop.id = 'checkout-backdrop';
+    backdrop.className = 'modal-backdrop open';
+    const deposit = tenant.deposit || 0;
+    backdrop.innerHTML = `
+      <div class="modal" style="max-width:420px;">
+        <div class="modal-head"><h3>🚪 Check-out — คืนเงินมัดจำ</h3></div>
+        <p style="color:var(--text);">ผู้เช่า <b>${tenant.name}</b> มัดจำไว้ <b>฿${fmtMoney(deposit)}</b></p>
+        <div class="field">
+          <label>หักค่าเสียหาย (บาท)</label>
+          <input id="co-deduction" type="number" min="0" max="${deposit}" value="0">
+        </div>
+        <div class="field">
+          <label>สาเหตุที่หัก (ถ้ามี)</label>
+          <input id="co-note" placeholder="เช่น ผนังเป็นรอย, อุปกรณ์ชำรุด">
+        </div>
+        <div class="field">
+          <label>คืนเงินมัดจำ (บาท)</label>
+          <input id="co-refund" type="number" min="0" value="${deposit}">
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="co-cancel">ยกเลิก</button>
+          <button class="btn btn-danger" id="co-ok">ยืนยัน Check-out</button>
+        </div>
+      </div>`;
+    document.body.appendChild(backdrop);
+
+    const deductionEl = backdrop.querySelector('#co-deduction');
+    const refundEl = backdrop.querySelector('#co-refund');
+    deductionEl.oninput = () => {
+      const d = Math.max(0, Math.min(deposit, Number(deductionEl.value || 0)));
+      refundEl.value = Math.max(0, deposit - d);
+    };
+    backdrop.querySelector('#co-cancel').onclick = () => { backdrop.remove(); resolve(null); };
+    backdrop.querySelector('#co-ok').onclick = () => {
+      const deductionAmount = Number(deductionEl.value || 0);
+      const deductionNote = backdrop.querySelector('#co-note').value.trim();
+      const refundAmount = Number(refundEl.value || 0);
+      backdrop.remove();
+      resolve({ deductionAmount, deductionNote, refundAmount });
+    };
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) { backdrop.remove(); resolve(null); } });
+  });
+}
+
 function fmtMoney(n) {
   return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }

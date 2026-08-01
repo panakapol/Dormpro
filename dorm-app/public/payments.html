@@ -18,7 +18,10 @@
         <h1>บิล / ชำระเงิน</h1>
         <div class="sub">ออกบิลรายเดือน ติดตามค้างชำระ และพิมพ์ใบเสร็จ (จ่ายช้าได้ไม่เกิน <span id="grace-days">7</span> วัน มิฉะนั้นปรับวันละ <span id="late-fee">100</span> บาท)</div>
       </div>
-      <button class="btn btn-primary" onclick="openPaymentModal()">+ ออกบิลใหม่</button>
+      <div class="flex gap-8">
+        <button class="btn" onclick="openBulkModal()">📇 ออกบิลทั้งหมดของเดือนนี้</button>
+        <button class="btn btn-primary" onclick="openPaymentModal()">+ ออกบิลใหม่</button>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -47,10 +50,11 @@
   </main>
 </div>
 
-<!-- Modal: ออกบิลใหม่ -->
+<!-- Modal: ออกบิลใหม่ / แก้ไขบิล -->
 <div class="modal-backdrop" id="payment-modal">
   <div class="modal">
-    <div class="modal-head"><h3>ออกบิลใหม่</h3><button class="btn btn-icon" onclick="closeModal('payment-modal')">✕</button></div>
+    <div class="modal-head"><h3 id="payment-modal-title">ออกบิลใหม่</h3><button class="btn btn-icon" onclick="closeModal('payment-modal')">✕</button></div>
+    <input type="hidden" id="pay-id">
     <div class="field">
       <label>ผู้เช่า</label>
       <select id="pay-tenant" onchange="onTenantChange()"></select>
@@ -69,16 +73,39 @@
       <label>ค่าเช่าห้อง</label>
       <input id="pay-rent" type="number" disabled>
     </div>
-    <div class="form-row">
-      <div class="field">
-        <label>หน่วยน้ำที่ใช้</label>
-        <input id="pay-water-units" type="number" min="0" value="0" oninput="recalcPreview()">
+
+    <div class="card" style="background:var(--bg-sunken); box-shadow:none; margin-bottom:12px;">
+      <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b>💧 มิเตอร์น้ำ</b><span class="text-muted" style="font-size:12.5px;">ใช้ไป <span id="pay-water-units-display">0</span> หน่วย</span>
       </div>
-      <div class="field">
-        <label>หน่วยไฟที่ใช้</label>
-        <input id="pay-electric-units" type="number" min="0" value="0" oninput="recalcPreview()">
+      <div class="form-row">
+        <div class="field">
+          <label>เลขมิเตอร์เดือนก่อน</label>
+          <input id="pay-water-prev" type="number" min="0" value="0" oninput="recalcPreview()">
+        </div>
+        <div class="field">
+          <label>เลขมิเตอร์เดือนนี้</label>
+          <input id="pay-water-curr" type="number" min="0" value="0" oninput="recalcPreview()">
+        </div>
       </div>
     </div>
+
+    <div class="card" style="background:var(--bg-sunken); box-shadow:none; margin-bottom:12px;">
+      <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b>💡 มิเตอร์ไฟ</b><span class="text-muted" style="font-size:12.5px;">ใช้ไป <span id="pay-electric-units-display">0</span> หน่วย</span>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>เลขมิเตอร์เดือนก่อน</label>
+          <input id="pay-electric-prev" type="number" min="0" value="0" oninput="recalcPreview()">
+        </div>
+        <div class="field">
+          <label>เลขมิเตอร์เดือนนี้</label>
+          <input id="pay-electric-curr" type="number" min="0" value="0" oninput="recalcPreview()">
+        </div>
+      </div>
+    </div>
+
     <div class="field">
       <label>ค่าใช้จ่ายอื่น ๆ (ถ้ามี)</label>
       <input id="pay-other" type="number" min="0" value="0" oninput="recalcPreview()">
@@ -88,7 +115,29 @@
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('payment-modal')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="submitPayment()">สร้างบิล</button>
+      <button class="btn btn-primary" id="pay-submit-btn" onclick="submitPayment()">สร้างบิล</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: ออกบิลทั้งหมดของเดือนนี้ -->
+<div class="modal-backdrop" id="bulk-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h3>📇 ออกบิลทั้งหมดของเดือนนี้</h3><button class="btn btn-icon" onclick="closeModal('bulk-modal')">✕</button></div>
+    <p style="color:var(--text);">ระบบจะสร้างบิลค่าเช่าให้ผู้เช่าที่กำลังเช่าอยู่ทุกคนที่ยังไม่มีบิลของเดือนนี้ (ค่าน้ำ-ไฟตั้งต้นที่ 0 หน่วย มาใส่เลขมิเตอร์ทีหลังทีละห้องได้)</p>
+    <div class="form-row">
+      <div class="field">
+        <label>งวดเดือน</label>
+        <input id="bulk-month" type="month">
+      </div>
+      <div class="field">
+        <label>วันครบกำหนดชำระ</label>
+        <input id="bulk-due" type="date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('bulk-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitBulk()">สร้างบิลทั้งหมด</button>
     </div>
   </div>
 </div>

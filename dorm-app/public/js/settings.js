@@ -6,6 +6,10 @@ async function loadSettingsForm() {
   document.getElementById('s-electricRate').value = s.electricRate;
   document.getElementById('s-graceDays').value = s.graceDays;
   document.getElementById('s-lateFeePerDay').value = s.lateFeePerDay;
+  document.getElementById('s-contractAlertEnabled').checked = !!s.contractAlertEnabled;
+  document.getElementById('s-contractAlertWebhookUrl').value = s.contractAlertWebhookUrl || '';
+  document.getElementById('s-contractAlertDaysBefore').value = s.contractAlertDaysBefore || 15;
+  document.getElementById('s-contractAlertTime').value = s.contractAlertTime || '09:00';
 }
 
 async function saveSettings() {
@@ -16,13 +20,44 @@ async function saveSettings() {
     electricRate: Number(document.getElementById('s-electricRate').value || 0),
     graceDays: Number(document.getElementById('s-graceDays').value || 0),
     lateFeePerDay: Number(document.getElementById('s-lateFeePerDay').value || 0),
+    contractAlertEnabled: document.getElementById('s-contractAlertEnabled').checked,
+    contractAlertWebhookUrl: document.getElementById('s-contractAlertWebhookUrl').value.trim(),
+    contractAlertDaysBefore: Number(document.getElementById('s-contractAlertDaysBefore').value || 15),
+    contractAlertTime: document.getElementById('s-contractAlertTime').value || '09:00',
     onboarded: true
   };
   if (!payload.dormName) return toast('กรุณาระบุชื่อหอพัก', 'error');
+  if (payload.contractAlertEnabled && !payload.contractAlertWebhookUrl) {
+    return toast('กรุณากรอก Discord webhook URL ก่อนเปิดใช้งานแจ้งเตือนอัตโนมัติ', 'error');
+  }
   try {
     await Api.put('/settings', payload);
     toast('บันทึกการตั้งค่าเรียบร้อย');
     renderNav('settings'); // อัปเดตชื่อหอพักบนแถบเมนู
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---------- แจ้งเตือนสัญญาใกล้หมดอายุ (Discord) ----------
+
+async function testContractWebhook() {
+  const webhookUrl = document.getElementById('s-contractAlertWebhookUrl').value.trim();
+  if (!webhookUrl) return toast('กรุณากรอก Discord webhook URL ก่อนทดสอบ', 'error');
+  try {
+    await Api.post('/settings/test-webhook', { webhookUrl });
+    toast('ส่งข้อความทดสอบเรียบร้อย ไปเช็คในช่อง Discord ได้เลย ✅');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function sendContractAlertNow() {
+  try {
+    // บันทึก webhook URL ปัจจุบันในฟอร์มก่อน เผื่อยังไม่ได้กดบันทึก
+    await saveSettings();
+    const result = await Api.post('/settings/send-contract-alert-now', {});
+    if (result.sent) {
+      toast(`ส่งแจ้งเตือนเรียบร้อย (${result.count} ห้อง)`);
+    } else {
+      toast(result.message || 'ไม่มีอะไรต้องแจ้งเตือน', 'error');
+    }
   } catch (e) { toast(e.message, 'error'); }
 }
 

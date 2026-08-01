@@ -24,7 +24,13 @@ const DEFAULT_SETTINGS = {
   electricRate: 8,
   lateFeePerDay: 100,
   graceDays: 7,
-  onboarded: false
+  onboarded: false,
+  // แจ้งเตือนสัญญาใกล้หมดอายุเข้า Discord ของหอ (คนละอันกับ DISCORD_WEBHOOK_URL ที่ใช้ส่งฟีดแบ็คถึงผู้พัฒนา)
+  contractAlertWebhookUrl: '',
+  contractAlertEnabled: false,
+  contractAlertDaysBefore: 15,
+  contractAlertTime: '09:00', // เวลาไทย (Asia/Bangkok) HH:mm ที่จะส่งแจ้งเตือนทุกวัน
+  contractAlertLastSentDate: null // วันที่ (ตามเวลาไทย) ที่ส่งแจ้งเตือนล่าสุด กันส่งซ้ำในวันเดียวกัน
 };
 
 // เรียกครั้งเดียวตอนเซิร์ฟเวอร์เริ่มทำงาน (ดู server.js)
